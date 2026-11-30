@@ -1,5 +1,6 @@
-// model/Contacto.kt
 package com.ute.componentes.models
+
+// model/Contacto.kt
 
 data class Contacto(
     val id:       Int,
@@ -9,7 +10,7 @@ data class Contacto(
     val favorito: Boolean = false
 )
 
-// Lista de muestra — la usamos en todos los pasos
+
 val contactosDeMuestra = listOf(
     Contacto(1, "Ana García",    "ana@ejemplo.com",    "+593 99 111 2222", favorito = true),
     Contacto(2, "Luis Martínez", "luis@ejemplo.com",   "+593 99 333 4444"),
