@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ute.componentes.ui.theme.ComponentesTheme
@@ -63,6 +65,12 @@ private fun MobileStoreApp() {
     var selectedMobile by remember { mutableStateOf<Mobile?>(null) }
     var showCheckout by remember { mutableStateOf(false) }
     var checkoutComplete by remember { mutableStateOf(false) }
+    var showProfileEditor by remember { mutableStateOf(false) }
+    var customerName by remember { mutableStateOf("Cliente Mobile Market") }
+    var customerEmail by remember { mutableStateOf("") }
+    var customerPhone by remember { mutableStateOf("") }
+    var customerType by remember { mutableStateOf("Estándar") }
+    val favorites = remember { mutableStateListOf<Int>() }
     val cart = remember { mutableStateMapOf<Int, CartItem>() }
 
     val filtered = mobiles.filter { mobile ->
@@ -80,27 +88,39 @@ private fun MobileStoreApp() {
         },
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(selected = selectedTab == 0, onClick = { selectedTab = 0 }, label = { Text("Catálogo") }, icon = { Text("⌂") })
-                NavigationBarItem(selected = selectedTab == 1, onClick = { selectedTab = 1 }, label = { Text("Carrito") }, icon = { Text("◫") })
+                    NavigationBarItem(selected = selectedTab == 0, onClick = { selectedTab = 0 }, label = { Text("Tienda") }, icon = { Text("⌂") })
+                    NavigationBarItem(selected = selectedTab == 1, onClick = { selectedTab = 1 }, label = { Text("Favoritos") }, icon = { Text("♥") })
+                    NavigationBarItem(selected = selectedTab == 2, onClick = { selectedTab = 2 }, label = { Text("Carrito") }, icon = { Text("◫") })
                 NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
+                        selected = selectedTab == 3,
+                        onClick = { selectedTab = 3 },
                     label = { Text("Ofertas") },
                     icon = { Text("★") }
                 )
+                    NavigationBarItem(selected = selectedTab == 4, onClick = { selectedTab = 4 }, label = { Text("Cuenta") }, icon = { Text("●") })
             }
         }
     ) { padding ->
         if (selectedTab == 0) {
-            CatalogScreen(filtered, search, category, cart, padding) { value -> search = value } { value -> category = value } { selectedMobile = it }
-        } else if (selectedTab == 1) {
+                CatalogScreen(filtered, search, category, cart, favorites, padding, { value -> search = value }, { value -> category = value }, { selectedMobile = it }, { id ->
+                    if (id in favorites) favorites.remove(id) else favorites.add(id)
+                })
+            } else if (selectedTab == 1) {
+                CatalogScreen(mobiles.filter { it.id in favorites }, search, "Todos", cart, favorites, padding, { value -> search = value }, {}, { selectedMobile = it }, { id -> favorites.remove(id) }, "Aún no tienes equipos favoritos.")
+            } else if (selectedTab == 2) {
             CartScreen(cart, padding) { showCheckout = true }
-        } else {
+            } else if (selectedTab == 3) {
             CatalogScreen(
-                mobiles.filter { it.featured }, search, "Todos", cart, padding,
-                { value -> search = value }, { value -> category = value },
-                { selectedMobile = it }
+                mobiles.filter { it.featured }, search, "Todos", cart, favorites, padding,
+                { value -> search = value }, {},
+                    { selectedMobile = it }, { id ->
+                        if (id in favorites) favorites.remove(id) else favorites.add(id)
+                    }
             )
+            } else {
+                ProfileScreen(customerName, customerEmail, customerPhone, customerType, favorites.size, cart.size, padding) {
+                    showProfileEditor = true
+                }
         }
     }
 
@@ -139,7 +159,21 @@ private fun MobileStoreApp() {
             title = { Text(if (checkoutComplete) "Compra realizada" else "Confirmar compra") },
             text = {
                 if (checkoutComplete) Text("¡Gracias por tu compra! Tu pedido fue registrado.")
-                else Text("¿Deseas finalizar la compra por ${formatPrice(cart.values.sumOf { it.mobile.price * it.quantity })}?")
+                else {
+                    val subtotal = cart.values.sumOf { it.mobile.price * it.quantity }
+                    val discountRate = when (customerType) {
+                        "Plus" -> 0.05
+                        "Premium" -> 0.15
+                        else -> 0.0
+                    } + if (subtotal > 200) 0.05 else 0.0
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Subtotal: ${formatPrice(subtotal)}")
+                        if (discountRate > 0) Text("Descuento (${(discountRate * 100).toInt()}%): -${formatPrice(subtotal * discountRate)}")
+                        Text("Total: ${formatPrice(subtotal * (1 - discountRate))}", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Text("¿Deseas confirmar la compra?")
+                    }
+                }
             },
             confirmButton = {
                 Button(onClick = {
@@ -158,6 +192,23 @@ private fun MobileStoreApp() {
             }
         )
     }
+
+    if (showProfileEditor) {
+        ProfileEditorDialog(
+            name = customerName,
+            email = customerEmail,
+            phone = customerPhone,
+            customerType = customerType,
+            onDismiss = { showProfileEditor = false },
+            onSave = { name, email, phone, type ->
+                customerName = name
+                customerEmail = email
+                customerPhone = phone
+                customerType = type
+                showProfileEditor = false
+            }
+        )
+    }
 }
 
 @Composable
@@ -166,10 +217,13 @@ private fun CatalogScreen(
     search: String,
     category: String,
     cart: MutableMap<Int, CartItem>,
+    favorites: List<Int>,
     padding: PaddingValues,
     onSearchChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
-    onMobileSelected: (Mobile) -> Unit
+    onMobileSelected: (Mobile) -> Unit,
+    onFavoriteToggle: (Int) -> Unit,
+    emptyMessage: String = "No encontramos equipos con esos filtros."
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -200,20 +254,18 @@ private fun CatalogScreen(
             Text("${mobiles.size} equipos disponibles", style = MaterialTheme.typography.labelLarge)
         }
         if (mobiles.isEmpty()) {
-            item {
-                Text("No encontramos equipos con esos filtros.", modifier = Modifier.padding(top = 24.dp))
-            }
+            item { Text(emptyMessage, modifier = Modifier.padding(top = 24.dp)) }
         }
         items(mobiles, key = { it.id }) { mobile ->
-            MobileCard(mobile, cart.containsKey(mobile.id)) {
+            MobileCard(mobile, cart.containsKey(mobile.id), mobile.id in favorites, {
                 onMobileSelected(mobile)
-            }
+            }, { onFavoriteToggle(mobile.id) })
         }
     }
 }
 
 @Composable
-private fun MobileCard(mobile: Mobile, inCart: Boolean, onClick: () -> Unit) {
+private fun MobileCard(mobile: Mobile, inCart: Boolean, favorite: Boolean, onClick: () -> Unit, onFavoriteToggle: () -> Unit) {
     ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(
@@ -236,6 +288,9 @@ private fun MobileCard(mobile: Mobile, inCart: Boolean, onClick: () -> Unit) {
                 if (mobile.featured) AssistChip(onClick = {}, label = { Text("Oferta") })
                 Spacer(Modifier.height(8.dp))
                 Text(if (inCart) "En carrito" else "Ver", style = MaterialTheme.typography.labelMedium)
+                TextButton(onClick = onFavoriteToggle, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                    Text(if (favorite) "♥ Guardado" else "♡ Favorito")
+                }
             }
         }
     }
@@ -298,4 +353,75 @@ private fun CartScreen(cart: MutableMap<Int, CartItem>, padding: PaddingValues, 
 private fun formatPrice(value: Double): String {
     val formatter = NumberFormat.getCurrencyInstance(Locale.US)
     return formatter.format(value)
+}
+
+@Composable
+private fun ProfileScreen(
+    name: String,
+    email: String,
+    phone: String,
+    customerType: String,
+    favoriteCount: Int,
+    cartCount: Int,
+    padding: PaddingValues,
+    onEdit: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("Mi cuenta", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(name, style = MaterialTheme.typography.titleLarge)
+        Text(if (email.isBlank()) "Añade tu correo electrónico" else email)
+        Text(if (phone.isBlank()) "Añade tu teléfono" else phone)
+        Text("Cliente $customerType")
+        HorizontalDivider()
+        Text("$favoriteCount equipos guardados")
+        Text("$cartCount modelos distintos en el carrito")
+        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Editar perfil") }
+        Text("Beneficios", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Plus: 5% de descuento · Premium: 15% · Compras mayores a $200: 5% adicional")
+    }
+}
+
+@Composable
+private fun ProfileEditorDialog(
+    name: String,
+    email: String,
+    phone: String,
+    customerType: String,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String, String) -> Unit
+) {
+    var editedName by remember(name) { mutableStateOf(name) }
+    var editedEmail by remember(email) { mutableStateOf(email) }
+    var editedPhone by remember(phone) { mutableStateOf(phone) }
+    var editedType by remember(customerType) { mutableStateOf(customerType) }
+    val valid = editedName.trim().length >= 2 &&
+        (editedEmail.isBlank() || (editedEmail.contains("@") && editedEmail.contains("."))) &&
+        (editedPhone.isBlank() || editedPhone.count { it.isDigit() } >= 7)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Datos del cliente") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(editedName, { editedName = it }, label = { Text("Nombre") }, singleLine = true)
+                OutlinedTextField(editedEmail, { editedEmail = it }, label = { Text("Correo") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true)
+                OutlinedTextField(editedPhone, { editedPhone = it }, label = { Text("Teléfono") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
+                Text("Nivel de cliente")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("Estándar", "Plus", "Premium").forEach { type ->
+                        FilterChip(selected = editedType == type, onClick = { editedType = type }, label = { Text(type) })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(enabled = valid, onClick = { onSave(editedName.trim(), editedEmail.trim(), editedPhone.trim(), editedType) }) {
+                Text("Guardar")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+    )
 }
