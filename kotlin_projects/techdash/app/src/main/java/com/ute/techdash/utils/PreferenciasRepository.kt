@@ -23,6 +23,8 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "pr
 object PreferenciasKeys {
     val MODO_OSCURO      = booleanPreferencesKey("modo_oscuro")
     val NOMBRE_USUARIO   = stringPreferencesKey("nombre_usuario")
+    val NOMBRE_SUCURSAL  = stringPreferencesKey("nombre_sucursal")
+    val AREA_INVENTARIO  = stringPreferencesKey("area_inventario")
     val TAMANO_FUENTE    = intPreferencesKey("tamano_fuente")
     val PRIMERA_VEZ      = booleanPreferencesKey("primera_vez")
     val TOKEN_SESION     = stringPreferencesKey("token_sesion")
@@ -40,6 +42,14 @@ class PreferenciasRepository(private val context: Context) {
     val nombreUsuario: Flow<String> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { prefs -> prefs[PreferenciasKeys.NOMBRE_USUARIO] ?: "" }
+
+    val nombreSucursal: Flow<String> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { prefs -> prefs[PreferenciasKeys.NOMBRE_SUCURSAL] ?: "" }
+
+    val areaInventario: Flow<String> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { prefs -> prefs[PreferenciasKeys.AREA_INVENTARIO] ?: "" }
 
     val tamanioFuente: Flow<Int> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -67,6 +77,18 @@ class PreferenciasRepository(private val context: Context) {
         }
     }
 
+    suspend fun setNombreSucursal(nombre: String) {
+        context.dataStore.edit { prefs ->
+            prefs[PreferenciasKeys.NOMBRE_SUCURSAL] = nombre
+        }
+    }
+
+    suspend fun setAreaInventario(area: String) {
+        context.dataStore.edit { prefs ->
+            prefs[PreferenciasKeys.AREA_INVENTARIO] = area
+        }
+    }
+
     suspend fun setTamanioFuente(tamano: Int) {
         context.dataStore.edit { prefs ->
             prefs[PreferenciasKeys.TAMANO_FUENTE] = tamano.coerceIn(12, 24)
@@ -89,6 +111,8 @@ class PreferenciasRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs.remove(PreferenciasKeys.TOKEN_SESION)
             prefs.remove(PreferenciasKeys.NOMBRE_USUARIO)
+            prefs.remove(PreferenciasKeys.NOMBRE_SUCURSAL)
+            prefs.remove(PreferenciasKeys.AREA_INVENTARIO)
         }
     }
 

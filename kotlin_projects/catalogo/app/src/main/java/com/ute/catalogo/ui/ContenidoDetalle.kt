@@ -17,13 +17,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ute.catalogo.model.Producto
+import com.ute.catalogo.model.productosDeMuestra
 import com.ute.catalogo.viewmodel.DetalleViewModel
 import com.ute.catalogo.viewmodel.UiState
 
 // PantallaDetalle: el NavHost llama a este composable con el id
 // El viewModel() aquí crea el DetalleViewModel con SavedStateHandle automático
 @Composable
-fun PantallaDetalle(
+fun PantallaDetalleContenido(
     onVolver: () -> Unit = {},
     vm:       DetalleViewModel = viewModel()
 ) {
@@ -147,12 +148,12 @@ private fun FilaDetalle(etiqueta: String, valor: String) {
 // Preview independiente — usa id=1 de los datos de muestra
 @Preview(showBackground = true)
 @Composable
-fun Paso04_Preview() {
+fun ContenidoDetalle_Preview() {
     MaterialTheme {
         // No podemos previsualizar directamente PantallaDetalle porque necesita
         // SavedStateHandle — previewamos el contenido directamente
         ContenidoDetalle(
-            producto = com.tuapp.catalogo.model.productosDeMuestra.first(),
+            producto = productosDeMuestra.first(),
             onVolver = {}
         )
     }
