@@ -8,6 +8,7 @@ import com.fernandez.shopapp.data.remote.parseApiError
 import com.fernandez.shopapp.data.remote.resolveMediaUrl
 import com.fernandez.shopapp.domain.model.OrderStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,6 +48,15 @@ class DataLayerTest {
         assertEquals("http://10.0.2.2:8000/media/p.jpg", resolveMediaUrl("media/p.jpg", base))
         assertEquals("https://cdn.x/p.jpg", resolveMediaUrl("https://cdn.x/p.jpg", base))
         assertNull(resolveMediaUrl(null, base))
+    }
+
+    @Test
+    fun isLocalBackend_soloIpsPrivadas() {
+        assertTrue(isLocalBackend(base))
+        assertTrue(isLocalBackend("http://192.168.1.20:8000/api/"))
+        assertTrue(isLocalBackend("http://172.16.0.5/api/"))
+        assertFalse(isLocalBackend("http://172.32.0.5/api/"))
+        assertFalse(isLocalBackend("https://higuera-fastapi-shopapi.francisco-higuera.site/api/"))
     }
 
     @Test

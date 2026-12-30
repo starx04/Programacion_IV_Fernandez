@@ -8,7 +8,8 @@ plugins {
 }
 
 // La URL del backend se lee de local.properties (API_BASE_URL=...) para no tocar el código
-// al cambiar de entorno. Por defecto apunta al host desde el emulador (10.0.2.2).
+// al cambiar de entorno. Por defecto usa la ShopAPI desplegada del curso; para un backend
+// local: API_BASE_URL=http://10.0.2.2:8000/api/ (emulador).
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -32,7 +33,7 @@ android {
         buildConfigField(
             "String",
             "API_BASE_URL",
-            "\"${localProperties.getProperty("API_BASE_URL", "http://10.0.2.2:8000/api/")}\"",
+            "\"${localProperties.getProperty("API_BASE_URL", "https://higuera-fastapi-shopapi.francisco-higuera.site/api/")}\"",
         )
     }
 
