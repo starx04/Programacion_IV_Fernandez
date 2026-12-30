@@ -1,6 +1,8 @@
 package com.fernandez.shopapp.di
 
+import com.fernandez.shopapp.data.repository.AuthRepositoryImpl
 import com.fernandez.shopapp.data.repository.CategoryRepositoryImpl
+import com.fernandez.shopapp.domain.repository.AuthRepository
 import com.fernandez.shopapp.domain.repository.CategoryRepository
 import dagger.Binds
 import dagger.Module
@@ -12,6 +14,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds @Singleton
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 
     @Binds @Singleton
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
