@@ -1,0 +1,18 @@
+package com.fernandez.shopapp.di
+
+import com.fernandez.shopapp.data.repository.CategoryRepositoryImpl
+import com.fernandez.shopapp.domain.repository.CategoryRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/** Une cada interfaz del dominio con su implementación de la capa data. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds @Singleton
+    abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+}
