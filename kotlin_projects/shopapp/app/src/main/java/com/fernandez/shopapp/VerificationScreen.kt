@@ -42,9 +42,17 @@ sealed interface ConnectionStatus {
     data class Failed(val message: String) : ConnectionStatus
 }
 
-/** Checkpoint 02: confirma que Retrofit + Hilt + interceptores llegan al backend. */
+/**
+ * Confirma que Retrofit + Hilt + interceptores llegan al backend.
+ * [header] y [footer] permiten reutilizarla como inicio provisional tras el login.
+ */
 @Composable
-fun VerificationScreen(status: ConnectionStatus) {
+fun VerificationScreen(
+    status: ConnectionStatus,
+    subtitle: String = "Checkpoint 02 · Conexión con el backend",
+    header: @Composable () -> Unit = {},
+    footer: @Composable () -> Unit = {},
+) {
     Box(Modifier.fillMaxSize().background(Background)) {
         Column(
             modifier = Modifier
@@ -55,11 +63,12 @@ fun VerificationScreen(status: ConnectionStatus) {
         ) {
             Text("ShopApp", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Accent)
             Text(
-                "Checkpoint 02 · Conexión con el backend",
+                subtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
                 modifier = Modifier.padding(top = 8.dp, bottom = 32.dp),
             )
+            header()
 
             EnvironmentCard(
                 listOf(
@@ -92,6 +101,7 @@ fun VerificationScreen(status: ConnectionStatus) {
                     }
                 }
             }
+            footer()
         }
     }
 }

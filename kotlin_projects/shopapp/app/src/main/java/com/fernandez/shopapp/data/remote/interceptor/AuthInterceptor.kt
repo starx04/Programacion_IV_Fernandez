@@ -52,6 +52,8 @@ class AuthInterceptor @Inject constructor(
 
     override fun authenticate(route: Route?, response: Response): Request? {
         if (response.request.header(HEADER_RETRY) != null) return null
+        // En auth/ un 401 significa credenciales incorrectas, no token vencido: no se renueva nada.
+        if (response.request.url.encodedPath.contains("/auth/")) return null
 
         // synchronized: si varias peticiones reciben 401 a la vez, solo una renueva el token.
         synchronized(this) {
