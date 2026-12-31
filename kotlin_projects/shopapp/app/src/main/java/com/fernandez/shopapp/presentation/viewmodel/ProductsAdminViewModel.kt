@@ -1,7 +1,9 @@
 package com.fernandez.shopapp.presentation.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernandez.shopapp.data.local.ImageReader
 import com.fernandez.shopapp.domain.model.Category
 import com.fernandez.shopapp.domain.model.Product
 import com.fernandez.shopapp.domain.model.ProductFilters
@@ -9,13 +11,13 @@ import com.fernandez.shopapp.domain.model.ProductPayload
 import com.fernandez.shopapp.domain.repository.CategoryRepository
 import com.fernandez.shopapp.domain.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private const val ADMIN_PAGE_SIZE = 50
 
@@ -36,6 +38,7 @@ data class ProductsAdminUiState(
     val stockFilter: ProductStockFilter = ProductStockFilter.ALL,
     val form: FormState = FormState.Idle,
     val restock: FormState = FormState.Idle,
+    val imageUpload: FormState = FormState.Idle,
     val message: String? = null,
 ) {
     val filtered: List<Product>
@@ -46,6 +49,7 @@ data class ProductsAdminUiState(
 class ProductsAdminViewModel @Inject constructor(
     private val repository: ProductRepository,
     private val categoryRepository: CategoryRepository,
+    private val imageReader: ImageReader,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProductsAdminUiState())
@@ -134,6 +138,23 @@ class ProductsAdminViewModel @Inject constructor(
         }
     }
 
+    fun uploadImage(id: Int, uri: Uri) {
+        if (_state.value.imageUpload == FormState.Saving) return
+        _state.update { it.copy(imageUpload = FormState.Saving) }
+        viewModelScope.launch {
+            val image = imageReader.read(uri).getOrElse { return@launch uploadFailed(it) }
+            repository.uploadImage(id, image)
+                .onSuccess { saved ->
+                    replace(id) { saved }
+                    _state.update { it.copy(imageUpload = FormState.Saved) }
+                }
+                .onFailure(::uploadFailed)
+        }
+    }
+
+    private fun uploadFailed(e: Throwable) =
+        _state.update { it.copy(imageUpload = FormState.Error(e.message ?: "No se pudo subir la foto")) }
+
     fun delete(id: Int) {
         viewModelScope.launch {
             repository.deleteProduct(id)
@@ -144,7 +165,9 @@ class ProductsAdminViewModel @Inject constructor(
         }
     }
 
-    fun resetForms() = _state.update { it.copy(form = FormState.Idle, restock = FormState.Idle) }
+    fun resetForms() = _state.update {
+        it.copy(form = FormState.Idle, restock = FormState.Idle, imageUpload = FormState.Idle)
+    }
 
     fun messageShown() = _state.update { it.copy(message = null) }
 

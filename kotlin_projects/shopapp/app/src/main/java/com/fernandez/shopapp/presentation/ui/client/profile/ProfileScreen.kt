@@ -2,13 +2,10 @@ package com.fernandez.shopapp.presentation.ui.client.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -23,21 +20,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.components.InfoRow
 import com.fernandez.shopapp.presentation.components.SectionCard
 import com.fernandez.shopapp.presentation.components.ShopButton
 import com.fernandez.shopapp.presentation.components.ShopOutlinedButton
-import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.presentation.viewmodel.FormState
+import com.fernandez.shopapp.presentation.viewmodel.ProfileViewModel
 import com.fernandez.shopapp.theme.Background
 import com.fernandez.shopapp.theme.Error
+import com.fernandez.shopapp.theme.Success
 import com.fernandez.shopapp.theme.Surface
 import com.fernandez.shopapp.theme.TextPrimary
 import com.fernandez.shopapp.theme.TextSecondary
 
 @Composable
-fun ProfileScreen(user: LoggedUser, onLogout: () -> Unit, onAdminClick: () -> Unit) {
+fun ProfileScreen(
+    user: LoggedUser,
+    onLogout: () -> Unit,
+    onAdminClick: () -> Unit,
+    viewModel: ProfileViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val profile = state.profile
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -45,8 +52,11 @@ fun ProfileScreen(user: LoggedUser, onLogout: () -> Unit, onAdminClick: () -> Un
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(88.dp).background(Accent, CircleShape), contentAlignment = Alignment.Center) {
-            Text(user.username.take(1).uppercase(), style = MaterialTheme.typography.displayLarge, color = AccentOnDark)
+        AvatarSection(user.username, profile?.avatarUrl, state.upload == FormState.Saving, viewModel::uploadAvatar)
+        when (val upload = state.upload) {
+            is FormState.Error -> Text(upload.message, color = Error)
+            FormState.Saved -> Text("Foto actualizada", color = Success)
+            else -> Unit
         }
         Text(user.username, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
         Text(user.email, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
@@ -54,8 +64,15 @@ fun ProfileScreen(user: LoggedUser, onLogout: () -> Unit, onAdminClick: () -> Un
         SectionCard("Información de la cuenta", Modifier.padding(vertical = 12.dp)) {
             InfoRow("ID de usuario", "${user.id}")
             InfoRow("Usuario", user.username)
+            val fullName = listOfNotNull(profile?.firstName, profile?.lastName).joinToString(" ").trim()
+            if (fullName.isNotEmpty()) InfoRow("Nombre", fullName)
             InfoRow("Correo", user.email)
             InfoRow("Rol", if (user.isStaff) "Administrador" else "Cliente")
+            if (profile != null) InfoRow("Pedidos", "${profile.numOrders}")
+            state.error?.let {
+                Text(it, color = Error)
+                ShopOutlinedButton("Reintentar", viewModel::load)
+            }
         }
         if (user.isStaff) ShopButton("Panel de administración", onAdminClick)
         ShopOutlinedButton("Cerrar sesión", onClick = { confirmLogout = true })

@@ -1,5 +1,6 @@
 package com.fernandez.shopapp.domain.repository
 
+import com.fernandez.shopapp.domain.model.ImageFile
 import com.fernandez.shopapp.domain.model.Product
 import com.fernandez.shopapp.domain.model.ProductFilters
 import com.fernandez.shopapp.domain.model.ProductPayload
@@ -13,5 +14,7 @@ interface ProductRepository {
     suspend fun setActive(id: Int, active: Boolean): Result<Product>
     suspend fun deleteProduct(id: Int): Result<Unit>
     suspend fun restock(id: Int, quantity: Int): Result<Int>
+    /** Reemplaza la foto y devuelve el producto actualizado. */
+    suspend fun uploadImage(id: Int, image: ImageFile): Result<Product>
     suspend fun getStats(): Result<Map<String, Any>>
 }

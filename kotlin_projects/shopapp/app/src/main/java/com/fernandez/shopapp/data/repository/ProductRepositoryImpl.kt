@@ -5,6 +5,7 @@ import com.fernandez.shopapp.data.remote.dto.ActiveRequestDto
 import com.fernandez.shopapp.data.remote.dto.RestockRequestDto
 import com.fernandez.shopapp.data.remote.dto.toDomain
 import com.fernandez.shopapp.data.remote.dto.toRequest
+import com.fernandez.shopapp.domain.model.ImageFile
 import com.fernandez.shopapp.domain.model.Product
 import com.fernandez.shopapp.domain.model.ProductFilters
 import com.fernandez.shopapp.domain.model.ProductPayload
@@ -38,6 +39,9 @@ class ProductRepositoryImpl @Inject constructor(
 
     override suspend fun restock(id: Int, quantity: Int): Result<Int> =
         apiCall { api.restock(id, RestockRequestDto(quantity)) }.map { it.newStock }
+
+    override suspend fun uploadImage(id: Int, image: ImageFile): Result<Product> =
+        apiCall { api.uploadImage(id, image.toPart("image")) }.map { it.toDomain() }
 
     override suspend fun getStats(): Result<Map<String, Any>> =
         apiCall { api.getStats() }.map { s ->
