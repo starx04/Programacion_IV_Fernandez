@@ -63,6 +63,18 @@ fun OrderDetailScreen(
     viewModel: OrderDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    OrderDetailLayout(state, onBack, viewModel::load)
+}
+
+/** Detalle del pedido. El administrador reemplaza [statusSlot] y agrega contenido en [extra]. */
+@Composable
+fun OrderDetailLayout(
+    state: OrderDetailUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    statusSlot: @Composable (OrderDetailUiState.Success) -> Unit = { StatusBadge(it.order.status) },
+    extra: @Composable (OrderDetailUiState.Success) -> Unit = {},
+) {
     val order = (state as? OrderDetailUiState.Success)?.order
 
     Column(Modifier.fillMaxSize().background(Background)) {
@@ -83,19 +95,18 @@ fun OrderDetailScreen(
                     Text(formatDate(order.createdAt, withTime = true), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 }
             }
-            if (order != null) StatusBadge(order.status)
+            if (state is OrderDetailUiState.Success) statusSlot(state)
         }
-        when (val s = state) {
+        when (state) {
             OrderDetailUiState.Loading -> LoadingScreen("Cargando pedido…")
-            is OrderDetailUiState.Error -> ErrorScreen(s.message, viewModel::load)
-            is OrderDetailUiState.Success -> OrderDetailContent(s.order)
+            is OrderDetailUiState.Error -> ErrorScreen(state.message, onRetry)
+            is OrderDetailUiState.Success -> OrderDetailContent(state.order) { extra(state) }
         }
     }
 }
 
-/** Contenido del pedido; lo reutiliza el detalle del administrador. */
 @Composable
-fun OrderDetailContent(order: Order, extra: @Composable () -> Unit = {}) {
+private fun OrderDetailContent(order: Order, extra: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
