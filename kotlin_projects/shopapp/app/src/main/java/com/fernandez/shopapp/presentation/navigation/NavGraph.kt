@@ -3,10 +3,15 @@ package com.fernandez.shopapp.presentation.navigation
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,10 +27,13 @@ import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
+import com.fernandez.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.fernandez.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.fernandez.shopapp.presentation.ui.uipublic.home.HomeScreen
+import com.fernandez.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.fernandez.shopapp.presentation.viewmodel.AuthViewModel
 import com.fernandez.shopapp.presentation.viewmodel.CartViewModel
+import com.fernandez.shopapp.presentation.viewmodel.CheckoutState
 import com.fernandez.shopapp.presentation.viewmodel.SessionState
 import com.fernandez.shopapp.theme.Background
 
@@ -57,6 +65,9 @@ private fun ShopNavContent(
 ) {
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     val cart by cartViewModel.cart.collectAsStateWithLifecycle()
+    val checkout by cartViewModel.checkout.collectAsStateWithLifecycle()
+    var showCart by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
 
     val start = Screen.startFor(loggedIn = user != null, isStaff = user?.isStaff == true)
@@ -69,11 +80,21 @@ private fun ShopNavContent(
         if ((current in Screen.auth) == (user == null)) return@LaunchedEffect
         authViewModel.clearError()
         // El carrito es de quien cerró sesión, no del siguiente usuario.
-        if (user == null) cartViewModel.clearCart()
+        if (user == null) {
+            showCart = false
+            cartViewModel.clearCart()
+        }
         navController.navigate(start.route) {
             popUpTo(navController.graph.id) { inclusive = true }
             launchSingleTop = true
         }
+    }
+
+    LaunchedEffect(checkout) {
+        val done = checkout as? CheckoutState.Success ?: return@LaunchedEffect
+        showCart = false
+        snackbar.showSnackbar("Pedido #${done.orderId} confirmado")
+        cartViewModel.resetCheckout()
     }
 
     // Cambia de pestaña conservando el estado de cada una (scroll, filtros...).
@@ -90,10 +111,22 @@ private fun ShopNavContent(
         containerColor = Background,
         bottomBar = {
             if (currentRoute in Screen.withBottomBar) {
-                BottomNavBar(currentRoute, cartCount = cart.totalItems, onSelect = openTab)
+                BottomNavBar(currentRoute, cartCount = cart.totalItems, onSelect = { if (it == Screen.Cart) showCart = true else openTab(it) })
             }
         },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->
+        if (showCart) {
+            CartBottomSheet(
+                cart = cart,
+                checkout = checkout,
+                onQuantityChange = cartViewModel::updateQuantity,
+                onRemove = cartViewModel::removeItem,
+                onClear = cartViewModel::clearCart,
+                onCheckout = cartViewModel::checkout,
+                onDismiss = { showCart = false },
+            )
+        }
         NavHost(
             navController = navController,
             startDestination = initialStart,
@@ -135,9 +168,11 @@ private fun ShopNavContent(
             composable(
                 Screen.Product.route,
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
-            ) { PlaceholderScreen("Detalle de producto", "Disponible en el checkpoint 05") }
-            composable(Screen.Cart.route) {
-                PlaceholderScreen("Carrito", "Disponible en el checkpoint 05")
+            ) {
+                ProductDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onAddToCart = cartViewModel::addItem,
+                )
             }
 
             // ── Cliente ──
