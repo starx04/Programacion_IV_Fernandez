@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.fernandez.shopapp.presentation.components.rememberImagePicker
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Surface
 
 /** Avatar circular; al tocarlo se elige otra foto. Sin foto muestra la inicial del usuario. */
@@ -40,7 +40,7 @@ fun AvatarSection(username: String, avatarUrl: String?, uploading: Boolean, onIm
             .clickable(enabled = !uploading, onClickLabel = "Cambiar foto de perfil", onClick = pickImage),
     ) {
         Box(Modifier.fillMaxSize().background(Accent), contentAlignment = Alignment.Center) {
-            Text(username.take(1).uppercase(), style = MaterialTheme.typography.displayLarge, color = AccentOnDark)
+            Text(username.take(1).uppercase(), style = MaterialTheme.typography.displayLarge, color = OnAccent)
         }
         if (avatarUrl != null) {
             AsyncImage(
@@ -58,7 +58,7 @@ fun AvatarSection(username: String, avatarUrl: String?, uploading: Boolean, onIm
             Icon(
                 Icons.Filled.CameraAlt,
                 contentDescription = null,
-                tint = AccentOnDark,
+                tint = OnAccent,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 4.dp)

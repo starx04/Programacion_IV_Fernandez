@@ -28,7 +28,7 @@ import com.fernandez.shopapp.presentation.components.ProductImage
 import com.fernandez.shopapp.presentation.components.rememberImagePicker
 import com.fernandez.shopapp.presentation.viewmodel.FormState
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Error
 import com.fernandez.shopapp.theme.Success
 
@@ -50,7 +50,7 @@ fun ProductImageSection(product: Product, upload: FormState, onImagePicked: (Uri
                     onClick = pickImage,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp).background(Accent, CircleShape),
                 ) {
-                    Icon(Icons.Filled.CameraAlt, contentDescription = "Cambiar foto del producto", tint = AccentOnDark)
+                    Icon(Icons.Filled.CameraAlt, contentDescription = "Cambiar foto del producto", tint = OnAccent)
                 }
             }
         }

@@ -5,7 +5,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Surface2
 import com.fernandez.shopapp.theme.TextSecondary
 
@@ -18,7 +18,7 @@ fun ShopFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
         label = { Text(label) },
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = Accent,
-            selectedLabelColor = AccentOnDark,
+            selectedLabelColor = OnAccent,
             containerColor = Surface2,
             labelColor = TextSecondary,
         ),

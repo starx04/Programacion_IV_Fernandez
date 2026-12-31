@@ -13,10 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
 import com.fernandez.shopapp.theme.Border
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.TextFaint
 import com.fernandez.shopapp.theme.TextPrimary
+import com.fernandez.shopapp.theme.TextSecondary
 
 /** Botón principal dorado. Con [loading] muestra un spinner y no acepta clics. */
 @Composable
@@ -33,13 +34,14 @@ fun ShopButton(
         modifier = modifier.fillMaxWidth().height(52.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Accent,
-            contentColor = AccentOnDark,
-            disabledContainerColor = Accent.copy(alpha = 0.4f),
-            disabledContentColor = AccentOnDark,
+            contentColor = OnAccent,
+            // Mientras carga conserva el dorado; deshabilitado se ve gris.
+            disabledContainerColor = if (loading) Accent else Border,
+            disabledContentColor = if (loading) OnAccent else TextSecondary,
         ),
     ) {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(22.dp), color = AccentOnDark, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(22.dp), color = OnAccent, strokeWidth = 2.dp)
         } else {
             Text(text, fontWeight = FontWeight.SemiBold)
         }

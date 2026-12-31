@@ -45,7 +45,7 @@ import com.fernandez.shopapp.presentation.components.formatPrice
 import com.fernandez.shopapp.presentation.viewmodel.OrderDetailUiState
 import com.fernandez.shopapp.presentation.viewmodel.OrderDetailViewModel
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Background
 import com.fernandez.shopapp.theme.Border
 import com.fernandez.shopapp.theme.Error
@@ -165,7 +165,7 @@ private fun OrderProgress(status: OrderStatus) {
                         Modifier.size(30.dp).background(if (done) Accent else Surface2, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = AccentOnDark, modifier = Modifier.size(16.dp))
+                        if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = OnAccent, modifier = Modifier.size(16.dp))
                         else Text("${i + 1}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
                 }
