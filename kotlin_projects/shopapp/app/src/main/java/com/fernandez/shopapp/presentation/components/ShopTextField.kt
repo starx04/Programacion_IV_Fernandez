@@ -40,6 +40,7 @@ fun ShopTextField(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
     isPassword: Boolean = false,
+    singleLine: Boolean = true,
     error: String? = null,
     enabled: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -54,7 +55,9 @@ fun ShopTextField(
         label = { Text(label) },
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
-        singleLine = true,
+        singleLine = singleLine,
+        minLines = if (singleLine) 1 else 3,
+        maxLines = if (singleLine) 1 else 5,
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null) } },
@@ -77,7 +80,7 @@ fun ShopTextField(
         },
         keyboardOptions = KeyboardOptions(
             keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
-            imeAction = imeAction,
+            imeAction = if (singleLine) imeAction else ImeAction.Default,
         ),
         keyboardActions = KeyboardActions(onAny = { onImeAction() }),
         colors = OutlinedTextFieldDefaults.colors(

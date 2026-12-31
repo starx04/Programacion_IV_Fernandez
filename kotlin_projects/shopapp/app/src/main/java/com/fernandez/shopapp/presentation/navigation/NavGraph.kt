@@ -28,6 +28,7 @@ import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.ui.admin.AdminScaffold
+import com.fernandez.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
@@ -228,7 +229,7 @@ private fun ShopNavContent(
                 adminPage(Screen.AdminDashboard) { DashboardScreen(onNavigate = openAdmin) }
             }
             composable(Screen.AdminCategories.route) {
-                adminPage(Screen.AdminCategories) { PlaceholderScreen("Categorías", "Disponible en el checkpoint 08") }
+                adminPage(Screen.AdminCategories) { CategoriesAdminScreen() }
             }
             composable(Screen.AdminProducts.route) {
                 adminPage(Screen.AdminProducts) { PlaceholderScreen("Productos", "Disponible en el checkpoint 09") }

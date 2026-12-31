@@ -21,6 +21,9 @@ data class CategoryRequestDto(
     @SerializedName("is_active") val isActive: Boolean,
 )
 
+/** PATCH parcial: cambia solo el estado, sin reenviar datos que podrían estar desactualizados. */
+data class ActiveRequestDto(@SerializedName("is_active") val isActive: Boolean)
+
 data class CategoryStatsDto(
     val total: Int,
     val active: Int,

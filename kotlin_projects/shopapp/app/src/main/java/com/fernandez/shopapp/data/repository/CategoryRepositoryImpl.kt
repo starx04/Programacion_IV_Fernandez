@@ -1,6 +1,7 @@
 package com.fernandez.shopapp.data.repository
 
 import com.fernandez.shopapp.data.remote.api.CategoryApi
+import com.fernandez.shopapp.data.remote.dto.ActiveRequestDto
 import com.fernandez.shopapp.data.remote.dto.toDomain
 import com.fernandez.shopapp.data.remote.dto.toRequest
 import com.fernandez.shopapp.domain.model.Category
@@ -26,6 +27,9 @@ class CategoryRepositoryImpl @Inject constructor(
 
     override suspend fun updateCategory(id: Int, payload: CategoryPayload): Result<Category> =
         apiCall { api.updateCategory(id, payload.toRequest()) }.map { it.toDomain() }
+
+    override suspend fun setActive(id: Int, active: Boolean): Result<Category> =
+        apiCall { api.setActive(id, ActiveRequestDto(active)) }.map { it.toDomain() }
 
     override suspend fun deleteCategory(id: Int): Result<Unit> =
         apiCallUnit { api.deleteCategory(id) }
