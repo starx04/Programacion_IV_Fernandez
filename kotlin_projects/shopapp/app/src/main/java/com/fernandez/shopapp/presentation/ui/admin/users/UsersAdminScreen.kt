@@ -49,7 +49,7 @@ import com.fernandez.shopapp.presentation.viewmodel.FormState
 import com.fernandez.shopapp.presentation.viewmodel.UserRoleFilter
 import com.fernandez.shopapp.presentation.viewmodel.UsersAdminViewModel
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Error
 import com.fernandez.shopapp.theme.Surface2
 import com.fernandez.shopapp.theme.TextFaint
@@ -155,7 +155,7 @@ private fun UserRow(
             Text(
                 user.username.take(1).uppercase(),
                 fontWeight = FontWeight.Bold,
-                color = if (user.isStaff) AccentOnDark else TextSecondary,
+                color = if (user.isStaff) OnAccent else TextSecondary,
             )
         }
         Column(Modifier.weight(1f)) {

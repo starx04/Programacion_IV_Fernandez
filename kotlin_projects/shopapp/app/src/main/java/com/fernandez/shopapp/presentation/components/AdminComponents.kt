@@ -46,7 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.fernandez.shopapp.presentation.viewmodel.FormState
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Background
 import com.fernandez.shopapp.theme.Border
 import com.fernandez.shopapp.theme.BorderLight
@@ -89,7 +89,7 @@ fun AdminListLayout(
                     if (onNew != null) {
                         Button(
                             onClick = onNew,
-                            colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = AccentOnDark),
+                            colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null)
                             Text("Agregar", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
@@ -147,7 +147,7 @@ fun ShopSwitch(checked: Boolean, onChange: (Boolean) -> Unit, description: Strin
         onCheckedChange = onChange,
         enabled = enabled,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = AccentOnDark,
+            checkedThumbColor = OnAccent,
             checkedTrackColor = Accent,
             uncheckedThumbColor = TextSecondary,
             uncheckedTrackColor = Surface2,

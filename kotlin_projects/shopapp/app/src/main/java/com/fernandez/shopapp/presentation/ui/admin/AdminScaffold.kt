@@ -51,7 +51,7 @@ import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.navigation.Screen
 import com.fernandez.shopapp.presentation.ui.client.profile.LogoutDialog
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Background
 import com.fernandez.shopapp.theme.Border
 import com.fernandez.shopapp.theme.Error
@@ -138,7 +138,7 @@ private fun AdminDrawer(current: Screen, user: LoggedUser, onNavigate: (Screen) 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(40.dp).background(Accent, CircleShape), contentAlignment = Alignment.Center) {
-                    Text(user.username.take(1).uppercase(), fontWeight = FontWeight.Bold, color = AccentOnDark)
+                    Text(user.username.take(1).uppercase(), fontWeight = FontWeight.Bold, color = OnAccent)
                 }
                 Column {
                     Text(user.username, fontWeight = FontWeight.SemiBold, color = TextPrimary)
