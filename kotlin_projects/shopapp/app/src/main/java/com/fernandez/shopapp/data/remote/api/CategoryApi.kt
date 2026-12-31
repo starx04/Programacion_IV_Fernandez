@@ -1,5 +1,6 @@
 package com.fernandez.shopapp.data.remote.api
 
+import com.fernandez.shopapp.data.remote.dto.ActiveRequestDto
 import com.fernandez.shopapp.data.remote.dto.CategoryDto
 import com.fernandez.shopapp.data.remote.dto.CategoryRequestDto
 import com.fernandez.shopapp.data.remote.dto.CategoryStatsDto
@@ -27,6 +28,9 @@ interface CategoryApi {
         @Path("id") id: Int,
         @Body body: CategoryRequestDto,
     ): Response<CategoryDto>
+
+    @PATCH("categories/{id}/")
+    suspend fun setActive(@Path("id") id: Int, @Body body: ActiveRequestDto): Response<CategoryDto>
 
     @DELETE("categories/{id}/")
     suspend fun deleteCategory(@Path("id") id: Int): Response<Unit>
