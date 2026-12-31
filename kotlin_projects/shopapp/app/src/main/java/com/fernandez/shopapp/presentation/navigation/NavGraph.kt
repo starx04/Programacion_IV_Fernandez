@@ -30,6 +30,8 @@ import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.ui.admin.AdminScaffold
 import com.fernandez.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.dashboard.DashboardScreen
+import com.fernandez.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
+import com.fernandez.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.products.ProductsAdminScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
@@ -236,7 +238,13 @@ private fun ShopNavContent(
                 adminPage(Screen.AdminProducts) { ProductsAdminScreen() }
             }
             composable(Screen.AdminOrders.route) {
-                adminPage(Screen.AdminOrders) { PlaceholderScreen("Pedidos", "Disponible en el checkpoint 10") }
+                adminPage(Screen.AdminOrders) { OrdersAdminScreen(onOrderClick = { navController.navigate(Screen.AdminOrderDetail.createRoute(it)) }) }
+            }
+            composable(
+                Screen.AdminOrderDetail.route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) {
+                if (user?.isStaff == true) OrderAdminDetailScreen(onBack = { navController.popBackStack() })
             }
             composable(Screen.AdminUsers.route) {
                 adminPage(Screen.AdminUsers) { PlaceholderScreen("Usuarios", "Disponible en el checkpoint 11") }

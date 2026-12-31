@@ -100,17 +100,34 @@ private fun OrdersHeader(state: OrdersUiState, onRefresh: () -> Unit, onFilter: 
                 Icon(Icons.Filled.Refresh, contentDescription = "Actualizar", tint = TextSecondary)
             }
         }
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { ShopFilterChip("Todos", state.statusFilter == null) { onFilter(null) } }
-            items(OrderStatus.entries) { status ->
-                ShopFilterChip(status.label, state.statusFilter == status) { onFilter(status) }
-            }
+        OrderStatusFilters(state.statusFilter, onFilter, PaddingValues(horizontal = 16.dp))
+    }
+}
+
+/** Chips de estado; los usan el historial del cliente y la administración. */
+@Composable
+fun OrderStatusFilters(
+    selected: OrderStatus?,
+    onSelect: (OrderStatus?) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    LazyRow(contentPadding = contentPadding, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { ShopFilterChip("Todos", selected == null) { onSelect(null) } }
+        items(OrderStatus.entries) { status ->
+            ShopFilterChip(status.label, selected == status) { onSelect(status) }
         }
     }
 }
 
+/** Lista paginada. [statusSlot] permite al administrador cambiar la etiqueta por un selector. */
 @Composable
-private fun OrdersList(state: OrdersUiState, onOrderClick: (Int) -> Unit, onLoadMore: () -> Unit) {
+fun OrdersList(
+    state: OrdersUiState,
+    onOrderClick: (Int) -> Unit,
+    onLoadMore: () -> Unit,
+    showCustomer: Boolean = false,
+    statusSlot: @Composable (Order) -> Unit = { StatusBadge(it.status) },
+) {
     val listState = rememberLazyListState()
     val nearEnd by remember {
         derivedStateOf {
@@ -127,7 +144,7 @@ private fun OrdersList(state: OrdersUiState, onOrderClick: (Int) -> Unit, onLoad
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(state.orders, key = Order::id) { OrderCard(it, onClick = { onOrderClick(it.id) }) }
+        items(state.orders, key = Order::id) { OrderCard(it, showCustomer, statusSlot, onClick = { onOrderClick(it.id) }) }
         if (state.isLoadingMore) {
             item {
                 Box(Modifier.fillMaxWidth().padding(12.dp), Alignment.Center) {
@@ -139,7 +156,12 @@ private fun OrdersList(state: OrdersUiState, onOrderClick: (Int) -> Unit, onLoad
 }
 
 @Composable
-private fun OrderCard(order: Order, onClick: () -> Unit) {
+private fun OrderCard(
+    order: Order,
+    showCustomer: Boolean,
+    statusSlot: @Composable (Order) -> Unit,
+    onClick: () -> Unit,
+) {
     MaterialSurface(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
@@ -149,11 +171,15 @@ private fun OrderCard(order: Order, onClick: () -> Unit) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("Pedido #${order.id}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Text(formatDate(order.createdAt), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text(
+                        (if (showCustomer) "${order.username} · " else "") + formatDate(order.createdAt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                    )
                 }
-                StatusBadge(order.status)
+                statusSlot(order)
             }
             if (order.items.isNotEmpty()) {
                 Text(
