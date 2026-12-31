@@ -1,11 +1,14 @@
 package com.fernandez.shopapp.data.repository
 
 import com.fernandez.shopapp.data.remote.api.UserApi
+import com.fernandez.shopapp.data.remote.dto.NotificationRequestDto
 import com.fernandez.shopapp.data.remote.dto.StaffRequestDto
 import com.fernandez.shopapp.data.remote.dto.toDomain
 import com.fernandez.shopapp.data.remote.dto.toRequest
 import com.fernandez.shopapp.data.remote.dto.toUpdateRequest
 import com.fernandez.shopapp.domain.model.ImageFile
+import com.fernandez.shopapp.domain.model.NotificationResult
+import com.fernandez.shopapp.domain.model.Recipient
 import com.fernandez.shopapp.domain.model.User
 import com.fernandez.shopapp.domain.model.UserPayload
 import com.fernandez.shopapp.domain.repository.UserRepository
@@ -49,6 +52,14 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun uploadAvatar(image: ImageFile): Result<User> =
         apiCall { api.uploadAvatar(image.toPart("avatar")) }.map { it.toDomain() }
+
+    override suspend fun sendNotification(
+        subject: String,
+        message: String,
+        recipient: Recipient,
+    ): Result<NotificationResult> =
+        apiCall { api.sendNotification(NotificationRequestDto(subject, message, (recipient as? Recipient.One)?.userId)) }
+            .map { NotificationResult(it.sent, it.failed) }
 
     override suspend fun getStats(): Result<Map<String, Int>> =
         apiCall { api.getStats() }.map { s ->

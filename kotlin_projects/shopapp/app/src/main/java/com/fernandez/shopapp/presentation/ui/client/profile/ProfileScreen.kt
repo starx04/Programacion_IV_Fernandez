@@ -41,6 +41,7 @@ fun ProfileScreen(
     user: LoggedUser,
     onLogout: () -> Unit,
     onAdminClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -74,7 +75,10 @@ fun ProfileScreen(
                 ShopOutlinedButton("Reintentar", viewModel::load)
             }
         }
-        if (user.isStaff) ShopButton("Panel de administración", onAdminClick)
+        if (user.isStaff) {
+            ShopButton("Panel de administración", onAdminClick)
+            ShopOutlinedButton("Enviar notificación", onNotificationsClick)
+        }
         ShopOutlinedButton("Cerrar sesión", onClick = { confirmLogout = true })
     }
 

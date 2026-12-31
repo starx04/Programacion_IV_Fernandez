@@ -40,6 +40,15 @@ data class UserUpdateRequestDto(
 /** PATCH parcial: cambia solo el rol. */
 data class StaffRequestDto(@SerializedName("is_staff") val isStaff: Boolean)
 
+/** Sin [userId] el correo se envía a todos los clientes activos. */
+data class NotificationRequestDto(
+    val subject: String,
+    val message: String,
+    @SerializedName("user_id") val userId: Int?,
+)
+
+data class NotificationResultDto(val sent: Int, val failed: Int)
+
 data class ToggleActiveResponseDto(
     val message: String,
     @SerializedName("is_active") val isActive: Boolean,

@@ -23,6 +23,11 @@ interface AuthRepository {
     /** Invalida el refresh token en el backend (si se puede) y siempre borra la sesión local. */
     suspend fun logout()
 
+    /** Pide el correo de recuperación. Tiene éxito aunque el correo no esté registrado. */
+    suspend fun requestPasswordReset(email: String): Result<Unit>
+
+    suspend fun confirmPasswordReset(uid: String, token: String, password: String, password2: String): Result<Unit>
+
     suspend fun getStoredUser(): LoggedUser?
 
     suspend fun isLoggedIn(): Boolean

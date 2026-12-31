@@ -29,12 +29,15 @@ import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.ui.admin.AdminScaffold
 import com.fernandez.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.dashboard.DashboardScreen
+import com.fernandez.shopapp.presentation.ui.admin.notifications.SendNotificationScreen
 import com.fernandez.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
 import com.fernandez.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.products.ProductsAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.users.UsersAdminScreen
+import com.fernandez.shopapp.presentation.ui.auth.ForgotPasswordScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
+import com.fernandez.shopapp.presentation.ui.auth.ResetPasswordScreen
 import com.fernandez.shopapp.presentation.ui.client.orders.OrderDetailScreen
 import com.fernandez.shopapp.presentation.ui.client.orders.OrdersScreen
 import com.fernandez.shopapp.presentation.ui.client.profile.ProfileScreen
@@ -181,7 +184,26 @@ private fun ShopNavContent(
                         authViewModel.clearError()
                         navController.navigate(Screen.Register.route) { launchSingleTop = true }
                     },
+                    onForgotPassword = {
+                        authViewModel.clearError()
+                        navController.navigate(Screen.ForgotPassword.route) { launchSingleTop = true }
+                    },
                     onFieldChanged = authViewModel::clearError,
+                )
+            }
+            composable(Screen.ForgotPassword.route) {
+                ForgotPasswordScreen(
+                    onHaveCode = { navController.navigate(Screen.ResetPassword.route) { launchSingleTop = true } },
+                    onGoToLogin = { navController.popBackStack(Screen.Login.route, inclusive = false) },
+                )
+            }
+            composable(Screen.ResetPassword.route) {
+                ResetPasswordScreen(
+                    onPasswordChanged = {
+                        navController.popBackStack(Screen.Login.route, inclusive = false)
+                        scope.launch { snackbar.showSnackbar("Contraseña actualizada. Ya puedes iniciar sesión.") }
+                    },
+                    onGoToLogin = { navController.popBackStack(Screen.Login.route, inclusive = false) },
                 )
             }
             composable(Screen.Register.route) {
@@ -224,7 +246,14 @@ private fun ShopNavContent(
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
             ) { OrderDetailScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.Profile.route) {
-                user?.let { ProfileScreen(it, onLogout = authViewModel::logout, onAdminClick = { openAdmin(Screen.AdminDashboard) }) }
+                user?.let {
+                    ProfileScreen(
+                        user = it,
+                        onLogout = authViewModel::logout,
+                        onAdminClick = { openAdmin(Screen.AdminDashboard) },
+                        onNotificationsClick = { openAdmin(Screen.AdminNotifications) },
+                    )
+                }
             }
 
             // ── Administración ──
@@ -248,6 +277,9 @@ private fun ShopNavContent(
             }
             composable(Screen.AdminUsers.route) {
                 user?.let { adminPage(Screen.AdminUsers) { UsersAdminScreen(currentUserId = it.id) } }
+            }
+            composable(Screen.AdminNotifications.route) {
+                adminPage(Screen.AdminNotifications) { SendNotificationScreen() }
             }
         }
     }

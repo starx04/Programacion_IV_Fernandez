@@ -15,13 +15,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,6 +68,7 @@ private val sections = listOf(
     AdminSection(Screen.AdminProducts, "Productos", Icons.Outlined.Inventory2),
     AdminSection(Screen.AdminOrders, "Pedidos", Icons.Outlined.ShoppingCart),
     AdminSection(Screen.AdminUsers, "Usuarios", Icons.Outlined.Group),
+    AdminSection(Screen.AdminNotifications, "Notificaciones", Icons.Outlined.Email),
 )
 
 /** Marco común de administración: barra superior y menú lateral con las secciones. */

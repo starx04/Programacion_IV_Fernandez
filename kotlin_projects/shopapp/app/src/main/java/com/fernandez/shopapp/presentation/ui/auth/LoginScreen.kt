@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -18,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.fernandez.shopapp.presentation.components.ShopButton
 import com.fernandez.shopapp.presentation.components.ShopTextField
 import com.fernandez.shopapp.presentation.viewmodel.AuthUiState
+import com.fernandez.shopapp.theme.Accent
 import com.fernandez.shopapp.theme.ShopAppTheme
 
 /**
@@ -29,6 +33,7 @@ fun LoginScreen(
     uiState: AuthUiState,
     onLogin: (username: String, password: String) -> Unit,
     onGoToRegister: () -> Unit,
+    onForgotPassword: () -> Unit,
     onFieldChanged: () -> Unit,
 ) {
     var username by rememberSaveable { mutableStateOf("") }
@@ -71,7 +76,10 @@ fun LoginScreen(
             imeAction = ImeAction.Done,
             onImeAction = submit,
         )
-        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = onForgotPassword, enabled = !loading, modifier = Modifier.align(Alignment.End)) {
+            Text("¿Olvidaste tu contraseña?", color = Accent)
+        }
+        Spacer(Modifier.height(8.dp))
         ShopButton("Iniciar sesión", onClick = submit, loading = loading)
     }
 }
@@ -84,6 +92,7 @@ private fun LoginScreenPreview() {
             uiState = AuthUiState.Error("Usuario o contraseña incorrectos"),
             onLogin = { _, _ -> },
             onGoToRegister = {},
+            onForgotPassword = {},
             onFieldChanged = {},
         )
     }
