@@ -1,8 +1,10 @@
 package com.fernandez.shopapp.data.repository
 
 import com.fernandez.shopapp.data.remote.api.UserApi
+import com.fernandez.shopapp.data.remote.dto.StaffRequestDto
 import com.fernandez.shopapp.data.remote.dto.toDomain
 import com.fernandez.shopapp.data.remote.dto.toRequest
+import com.fernandez.shopapp.data.remote.dto.toUpdateRequest
 import com.fernandez.shopapp.domain.model.User
 import com.fernandez.shopapp.domain.model.UserPayload
 import com.fernandez.shopapp.domain.repository.UserRepository
@@ -30,7 +32,10 @@ class UserRepositoryImpl @Inject constructor(
         apiCall { api.createUser(payload.toRequest()) }.map { it.toDomain() }
 
     override suspend fun updateUser(id: Int, payload: UserPayload): Result<User> =
-        apiCall { api.updateUser(id, payload.toRequest()) }.map { it.toDomain() }
+        apiCall { api.updateUser(id, payload.toUpdateRequest()) }.map { it.toDomain() }
+
+    override suspend fun setStaff(id: Int, staff: Boolean): Result<User> =
+        apiCall { api.setStaff(id, StaffRequestDto(staff)) }.map { it.toDomain() }
 
     override suspend fun deleteUser(id: Int): Result<Unit> =
         apiCallUnit { api.deleteUser(id) }

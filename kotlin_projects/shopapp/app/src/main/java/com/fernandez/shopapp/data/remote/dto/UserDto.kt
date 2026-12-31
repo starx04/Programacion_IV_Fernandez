@@ -26,6 +26,18 @@ data class UserRequestDto(
     val password: String? = null,
 )
 
+/** ShopAPI no permite cambiar el usuario ni la contraseña al editar. */
+data class UserUpdateRequestDto(
+    val email: String,
+    @SerializedName("first_name") val firstName: String,
+    @SerializedName("last_name") val lastName: String,
+    @SerializedName("is_staff") val isStaff: Boolean,
+    @SerializedName("is_active") val isActive: Boolean,
+)
+
+/** PATCH parcial: cambia solo el rol. */
+data class StaffRequestDto(@SerializedName("is_staff") val isStaff: Boolean)
+
 data class ToggleActiveResponseDto(
     val message: String,
     @SerializedName("is_active") val isActive: Boolean,
@@ -59,4 +71,12 @@ fun UserPayload.toRequest() = UserRequestDto(
     isStaff = isStaff,
     isActive = isActive,
     password = password,
+)
+
+fun UserPayload.toUpdateRequest() = UserUpdateRequestDto(
+    email = email,
+    firstName = firstName,
+    lastName = lastName,
+    isStaff = isStaff,
+    isActive = isActive,
 )

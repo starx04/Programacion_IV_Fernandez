@@ -1,10 +1,12 @@
 package com.fernandez.shopapp.data.remote.api
 
 import com.fernandez.shopapp.data.remote.dto.PaginatedDto
+import com.fernandez.shopapp.data.remote.dto.StaffRequestDto
 import com.fernandez.shopapp.data.remote.dto.ToggleActiveResponseDto
 import com.fernandez.shopapp.data.remote.dto.UserDto
 import com.fernandez.shopapp.data.remote.dto.UserRequestDto
 import com.fernandez.shopapp.data.remote.dto.UserStatsDto
+import com.fernandez.shopapp.data.remote.dto.UserUpdateRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -32,8 +34,11 @@ interface UserApi {
     @PATCH("users/{id}/")
     suspend fun updateUser(
         @Path("id") id: Int,
-        @Body body: UserRequestDto,
+        @Body body: UserUpdateRequestDto,
     ): Response<UserDto>
+
+    @PATCH("users/{id}/")
+    suspend fun setStaff(@Path("id") id: Int, @Body body: StaffRequestDto): Response<UserDto>
 
     @DELETE("users/{id}/")
     suspend fun deleteUser(@Path("id") id: Int): Response<Unit>
