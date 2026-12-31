@@ -14,6 +14,7 @@ interface UserRepository {
     suspend fun getUser(id: Int): Result<User>
     suspend fun createUser(payload: UserPayload): Result<User>
     suspend fun updateUser(id: Int, payload: UserPayload): Result<User>
+    suspend fun setStaff(id: Int, staff: Boolean): Result<User>
     suspend fun deleteUser(id: Int): Result<Unit>
     /** Devuelve si el usuario quedó activo. */
     suspend fun toggleActive(id: Int): Result<Boolean>
