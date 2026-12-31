@@ -1,5 +1,7 @@
 package com.fernandez.shopapp.data.remote.api
 
+import com.fernandez.shopapp.data.remote.dto.NotificationRequestDto
+import com.fernandez.shopapp.data.remote.dto.NotificationResultDto
 import com.fernandez.shopapp.data.remote.dto.PaginatedDto
 import com.fernandez.shopapp.data.remote.dto.StaffRequestDto
 import com.fernandez.shopapp.data.remote.dto.ToggleActiveResponseDto
@@ -55,6 +57,9 @@ interface UserApi {
     @Multipart
     @PATCH("users/profile/")
     suspend fun uploadAvatar(@Part avatar: MultipartBody.Part): Response<UserDto>
+
+    @POST("emails/send/")
+    suspend fun sendNotification(@Body body: NotificationRequestDto): Response<NotificationResultDto>
 
     @GET("users/stats/")
     suspend fun getStats(): Response<UserStatsDto>

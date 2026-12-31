@@ -5,14 +5,16 @@ import com.fernandez.shopapp.data.remote.api.AuthApi
 import com.fernandez.shopapp.data.remote.dto.AuthResponseDto
 import com.fernandez.shopapp.data.remote.dto.LoginRequest
 import com.fernandez.shopapp.data.remote.dto.LogoutRequest
+import com.fernandez.shopapp.data.remote.dto.PasswordResetConfirmRequest
+import com.fernandez.shopapp.data.remote.dto.PasswordResetRequest
 import com.fernandez.shopapp.data.remote.dto.RegisterRequest
 import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.domain.repository.AuthRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
@@ -45,6 +47,17 @@ class AuthRepositoryImpl @Inject constructor(
         if (!refresh.isNullOrBlank()) apiCallUnit { api.logout(LogoutRequest(refresh)) }
         tokenDataStore.clearSession()
     }
+
+    override suspend fun requestPasswordReset(email: String): Result<Unit> =
+        apiCallUnit { api.requestPasswordReset(PasswordResetRequest(email)) }
+
+    override suspend fun confirmPasswordReset(
+        uid: String,
+        token: String,
+        password: String,
+        password2: String,
+    ): Result<Unit> =
+        apiCallUnit { api.confirmPasswordReset(PasswordResetConfirmRequest(uid, token, password, password2)) }
 
     override suspend fun getStoredUser(): LoggedUser? = currentUser.first()
 

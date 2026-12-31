@@ -18,6 +18,15 @@ data class TokenRefreshRequest(val refresh: String)
 
 data class LogoutRequest(val refresh: String)
 
+data class PasswordResetRequest(val email: String)
+
+data class PasswordResetConfirmRequest(
+    val uid: String,
+    val token: String,
+    @SerializedName("new_password") val newPassword: String,
+    @SerializedName("new_password2") val newPassword2: String,
+)
+
 data class AuthResponseDto(
     val access: String,
     val refresh: String,
