@@ -1,5 +1,6 @@
 package com.fernandez.shopapp.presentation.ui.admin.products
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,6 +45,8 @@ fun ProductFormSheet(
     state: FormState,
     onSave: (ProductPayload) -> Unit,
     onDismiss: () -> Unit,
+    imageUpload: FormState,
+    onImagePicked: (Uri) -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var description by rememberSaveable { mutableStateOf(initial?.description.orEmpty()) }
@@ -69,6 +72,8 @@ fun ProductFormSheet(
         },
         onDismiss = onDismiss,
     ) {
+        // Un producto nuevo todavía no tiene id: la foto se agrega al editarlo.
+        if (initial != null) ProductImageSection(initial, imageUpload, onImagePicked)
         ShopTextField(
             name, { name = it }, "Nombre *",
             error = if (name.isNotEmpty() && !nameOk) "Mínimo 2 caracteres" else null,

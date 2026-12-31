@@ -115,6 +115,8 @@ fun ProductsAdminScreen(viewModel: ProductsAdminViewModel = hiltViewModel()) {
             state = state.form,
             onSave = { viewModel.save(editId, it) },
             onDismiss = closeForms,
+            imageUpload = state.imageUpload,
+            onImagePicked = { uri -> editId?.let { viewModel.uploadImage(it, uri) } },
         )
     }
     state.products.find { it.id == restockId }?.let { product ->
