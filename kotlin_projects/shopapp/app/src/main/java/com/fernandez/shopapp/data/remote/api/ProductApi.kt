@@ -1,5 +1,6 @@
 package com.fernandez.shopapp.data.remote.api
 
+import com.fernandez.shopapp.data.remote.dto.ActiveRequestDto
 import com.fernandez.shopapp.data.remote.dto.PaginatedDto
 import com.fernandez.shopapp.data.remote.dto.ProductDto
 import com.fernandez.shopapp.data.remote.dto.ProductRequestDto
@@ -34,6 +35,9 @@ interface ProductApi {
         @Path("id") id: Int,
         @Body body: ProductRequestDto,
     ): Response<ProductDto>
+
+    @PATCH("products/{id}/")
+    suspend fun setActive(@Path("id") id: Int, @Body body: ActiveRequestDto): Response<ProductDto>
 
     @DELETE("products/{id}/")
     suspend fun deleteProduct(@Path("id") id: Int): Response<Unit>

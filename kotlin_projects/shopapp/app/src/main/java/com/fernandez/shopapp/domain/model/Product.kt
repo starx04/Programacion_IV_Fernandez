@@ -37,3 +37,12 @@ data class ProductFilters(
     val page: Int = 1,
     val pageSize: Int = 12,
 )
+
+/** Precio escrito por el usuario (con punto o coma): mayor que 0 y con hasta dos decimales. */
+fun parsePrice(text: String): Double? = text.trim().replace(',', '.')
+    .takeIf { it.matches(Regex("\\d+(\\.\\d{1,2})?")) }
+    ?.toDoubleOrNull()
+    ?.takeIf { it > 0 }
+
+/** Entero desde 0, o null si no es válido. */
+fun parseStock(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it >= 0 }
