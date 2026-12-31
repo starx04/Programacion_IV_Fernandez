@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,14 +38,13 @@ import com.fernandez.shopapp.domain.model.Product
 import com.fernandez.shopapp.presentation.components.ErrorScreen
 import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.components.ProductCard
+import com.fernandez.shopapp.presentation.components.ShopFilterChip
 import com.fernandez.shopapp.presentation.components.ShopTextField
 import com.fernandez.shopapp.presentation.viewmodel.CatalogUiState
 import com.fernandez.shopapp.presentation.viewmodel.CatalogViewModel
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.AccentOnDark
 import com.fernandez.shopapp.theme.Background
 import com.fernandez.shopapp.theme.Surface
-import com.fernandez.shopapp.theme.Surface2
 import com.fernandez.shopapp.theme.TextPrimary
 import com.fernandez.shopapp.theme.TextSecondary
 
@@ -112,7 +109,7 @@ private fun CatalogFilters(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(orderingOptions) { (value, label) ->
-                CatalogChip(label, selected = state.ordering == value) { onOrdering(value) }
+                ShopFilterChip(label, selected = state.ordering == value) { onOrdering(value) }
             }
         }
         if (state.categories.isNotEmpty()) {
@@ -120,30 +117,15 @@ private fun CatalogFilters(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                item { CatalogChip("Todas", selected = state.selectedCategory == null) { onCategory(null) } }
+                item { ShopFilterChip("Todas", selected = state.selectedCategory == null) { onCategory(null) } }
                 items(state.categories, key = { it.id }) { category ->
-                    CatalogChip(category.name, selected = state.selectedCategory == category.id) {
+                    ShopFilterChip(category.name, selected = state.selectedCategory == category.id) {
                         onCategory(category.id)
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun CatalogChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Accent,
-            selectedLabelColor = AccentOnDark,
-            containerColor = Surface2,
-            labelColor = TextSecondary,
-        ),
-    )
 }
 
 @Composable

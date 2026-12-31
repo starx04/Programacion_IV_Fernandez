@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,6 +29,9 @@ import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
+import com.fernandez.shopapp.presentation.ui.client.orders.OrderDetailScreen
+import com.fernandez.shopapp.presentation.ui.client.orders.OrdersScreen
+import com.fernandez.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.fernandez.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.fernandez.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.fernandez.shopapp.presentation.ui.uipublic.home.HomeScreen
@@ -36,6 +41,7 @@ import com.fernandez.shopapp.presentation.viewmodel.CartViewModel
 import com.fernandez.shopapp.presentation.viewmodel.CheckoutState
 import com.fernandez.shopapp.presentation.viewmodel.SessionState
 import com.fernandez.shopapp.theme.Background
+import kotlinx.coroutines.launch
 
 /** Raíz de la navegación: espera a leer la sesión guardada antes de crear el grafo. */
 @Composable
@@ -68,6 +74,7 @@ private fun ShopNavContent(
     val checkout by cartViewModel.checkout.collectAsStateWithLifecycle()
     var showCart by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
 
     val start = Screen.startFor(loggedIn = user != null, isStaff = user?.isStaff == true)
@@ -93,8 +100,14 @@ private fun ShopNavContent(
     LaunchedEffect(checkout) {
         val done = checkout as? CheckoutState.Success ?: return@LaunchedEffect
         showCart = false
-        snackbar.showSnackbar("Pedido #${done.orderId} confirmado")
+        // Primero se limpia: si se gira la pantalla con el aviso visible, no debe repetirse.
         cartViewModel.resetCheckout()
+        scope.launch {
+            val result = snackbar.showSnackbar("Pedido #${done.orderId} confirmado", actionLabel = "Ver")
+            if (result == SnackbarResult.ActionPerformed) {
+                navController.navigate(Screen.OrderDetail.createRoute(done.orderId))
+            }
+        }
     }
 
     // Cambia de pestaña conservando el estado de cada una (scroll, filtros...).
@@ -177,10 +190,14 @@ private fun ShopNavContent(
 
             // ── Cliente ──
             composable(Screen.Orders.route) {
-                PlaceholderScreen("Mis pedidos", "Disponible en el checkpoint 06")
+                OrdersScreen(onOrderClick = { navController.navigate(Screen.OrderDetail.createRoute(it)) })
             }
+            composable(
+                Screen.OrderDetail.route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { OrderDetailScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.Profile.route) {
-                PlaceholderScreen("Mi perfil", user?.email.orEmpty(), "Cerrar sesión", authViewModel::logout)
+                user?.let { ProfileScreen(it, onLogout = authViewModel::logout) }
             }
 
             // ── Administración ──
