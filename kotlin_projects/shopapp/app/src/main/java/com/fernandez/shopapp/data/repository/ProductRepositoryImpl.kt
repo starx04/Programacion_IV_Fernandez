@@ -1,6 +1,7 @@
 package com.fernandez.shopapp.data.repository
 
 import com.fernandez.shopapp.data.remote.api.ProductApi
+import com.fernandez.shopapp.data.remote.dto.ActiveRequestDto
 import com.fernandez.shopapp.data.remote.dto.RestockRequestDto
 import com.fernandez.shopapp.data.remote.dto.toDomain
 import com.fernandez.shopapp.data.remote.dto.toRequest
@@ -28,6 +29,9 @@ class ProductRepositoryImpl @Inject constructor(
 
     override suspend fun updateProduct(id: Int, payload: ProductPayload): Result<Product> =
         apiCall { api.updateProduct(id, payload.toRequest()) }.map { it.toDomain() }
+
+    override suspend fun setActive(id: Int, active: Boolean): Result<Product> =
+        apiCall { api.setActive(id, ActiveRequestDto(active)) }.map { it.toDomain() }
 
     override suspend fun deleteProduct(id: Int): Result<Unit> =
         apiCallUnit { api.deleteProduct(id) }
