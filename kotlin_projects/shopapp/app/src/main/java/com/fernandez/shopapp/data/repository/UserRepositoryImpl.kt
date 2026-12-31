@@ -5,6 +5,7 @@ import com.fernandez.shopapp.data.remote.dto.StaffRequestDto
 import com.fernandez.shopapp.data.remote.dto.toDomain
 import com.fernandez.shopapp.data.remote.dto.toRequest
 import com.fernandez.shopapp.data.remote.dto.toUpdateRequest
+import com.fernandez.shopapp.domain.model.ImageFile
 import com.fernandez.shopapp.domain.model.User
 import com.fernandez.shopapp.domain.model.UserPayload
 import com.fernandez.shopapp.domain.repository.UserRepository
@@ -42,6 +43,12 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun toggleActive(id: Int): Result<Boolean> =
         apiCall { api.toggleActive(id) }.map { it.isActive }
+
+    override suspend fun getProfile(): Result<User> =
+        apiCall { api.getProfile() }.map { it.toDomain() }
+
+    override suspend fun uploadAvatar(image: ImageFile): Result<User> =
+        apiCall { api.uploadAvatar(image.toPart("avatar")) }.map { it.toDomain() }
 
     override suspend fun getStats(): Result<Map<String, Int>> =
         apiCall { api.getStats() }.map { s ->

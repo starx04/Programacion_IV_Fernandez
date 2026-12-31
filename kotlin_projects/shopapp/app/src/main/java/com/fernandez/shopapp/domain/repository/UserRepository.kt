@@ -1,9 +1,10 @@
 package com.fernandez.shopapp.domain.repository
 
+import com.fernandez.shopapp.domain.model.ImageFile
 import com.fernandez.shopapp.domain.model.User
 import com.fernandez.shopapp.domain.model.UserPayload
 
-/** Gestión de usuarios: el backend solo la permite a cuentas staff. */
+/** Perfil propio y gestión de usuarios; la gestión solo la permite el backend a cuentas staff. */
 interface UserRepository {
     suspend fun getUsers(
         search: String? = null,
@@ -18,5 +19,8 @@ interface UserRepository {
     suspend fun deleteUser(id: Int): Result<Unit>
     /** Devuelve si el usuario quedó activo. */
     suspend fun toggleActive(id: Int): Result<Boolean>
+    suspend fun getProfile(): Result<User>
+    /** Reemplaza la foto propia y devuelve el perfil actualizado. */
+    suspend fun uploadAvatar(image: ImageFile): Result<User>
     suspend fun getStats(): Result<Map<String, Int>>
 }
