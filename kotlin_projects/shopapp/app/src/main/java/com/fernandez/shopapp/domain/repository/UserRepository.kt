@@ -1,0 +1,21 @@
+package com.fernandez.shopapp.domain.repository
+
+import com.fernandez.shopapp.domain.model.User
+import com.fernandez.shopapp.domain.model.UserPayload
+
+/** Gestión de usuarios: el backend solo la permite a cuentas staff. */
+interface UserRepository {
+    suspend fun getUsers(
+        search: String? = null,
+        isStaff: Boolean? = null,
+        isActive: Boolean? = null,
+        page: Int? = null,
+    ): Result<Pair<List<User>, Int>>
+    suspend fun getUser(id: Int): Result<User>
+    suspend fun createUser(payload: UserPayload): Result<User>
+    suspend fun updateUser(id: Int, payload: UserPayload): Result<User>
+    suspend fun deleteUser(id: Int): Result<Unit>
+    /** Devuelve si el usuario quedó activo. */
+    suspend fun toggleActive(id: Int): Result<Boolean>
+    suspend fun getStats(): Result<Map<String, Int>>
+}

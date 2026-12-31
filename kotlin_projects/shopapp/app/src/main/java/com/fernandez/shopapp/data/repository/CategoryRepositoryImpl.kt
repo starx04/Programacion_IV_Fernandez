@@ -29,4 +29,9 @@ class CategoryRepositoryImpl @Inject constructor(
 
     override suspend fun deleteCategory(id: Int): Result<Unit> =
         apiCallUnit { api.deleteCategory(id) }
+
+    override suspend fun getStats(): Result<Map<String, Any>> =
+        apiCall { api.getStats() }.map { s ->
+            mapOf("total" to s.total, "active" to s.active, "inactive" to s.inactive)
+        }
 }
