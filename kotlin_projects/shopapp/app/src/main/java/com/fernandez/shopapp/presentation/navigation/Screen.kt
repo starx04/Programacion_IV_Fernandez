@@ -17,6 +17,9 @@ sealed class Screen(val route: String) {
 
     // Cliente
     data object Orders : Screen("orders")
+    data object OrderDetail : Screen("orders/{id}") {
+        fun createRoute(id: Int) = "orders/$id"
+    }
     data object Profile : Screen("profile")
 
     // Administración (solo staff)
