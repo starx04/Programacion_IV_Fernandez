@@ -26,13 +26,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.components.LoadingScreen
-import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.ui.admin.AdminScaffold
 import com.fernandez.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.fernandez.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
 import com.fernandez.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.products.ProductsAdminScreen
+import com.fernandez.shopapp.presentation.ui.admin.users.UsersAdminScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
 import com.fernandez.shopapp.presentation.ui.client.orders.OrderDetailScreen
@@ -247,7 +247,7 @@ private fun ShopNavContent(
                 if (user?.isStaff == true) OrderAdminDetailScreen(onBack = { navController.popBackStack() })
             }
             composable(Screen.AdminUsers.route) {
-                adminPage(Screen.AdminUsers) { PlaceholderScreen("Usuarios", "Disponible en el checkpoint 11") }
+                user?.let { adminPage(Screen.AdminUsers) { UsersAdminScreen(currentUserId = it.id) } }
             }
         }
     }
