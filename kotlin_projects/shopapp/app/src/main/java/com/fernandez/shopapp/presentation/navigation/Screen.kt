@@ -9,6 +9,7 @@ sealed class Screen(val route: String) {
     // Tienda
     data object Home : Screen("home")
     data object Catalog : Screen("catalog")
+    /** No es una ruta del NavHost: abre el carrito como hoja inferior sobre la pantalla actual. */
     data object Cart : Screen("cart")
     data object Product : Screen("product/{id}") {
         fun createRoute(id: Int) = "product/$id"
@@ -23,7 +24,7 @@ sealed class Screen(val route: String) {
 
     companion object {
         /** Pantallas principales: las únicas que muestran la barra inferior. */
-        val withBottomBar = setOf(Home.route, Catalog.route, Cart.route, Orders.route, Profile.route)
+        val withBottomBar = setOf(Home.route, Catalog.route, Orders.route, Profile.route)
         val auth = setOf(Login.route, Register.route)
 
         /** Pantalla inicial según la sesión. */
