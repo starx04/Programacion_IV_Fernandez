@@ -2,8 +2,10 @@ package com.fernandez.shopapp.di
 
 import com.fernandez.shopapp.data.repository.AuthRepositoryImpl
 import com.fernandez.shopapp.data.repository.CategoryRepositoryImpl
+import com.fernandez.shopapp.data.repository.ProductRepositoryImpl
 import com.fernandez.shopapp.domain.repository.AuthRepository
 import com.fernandez.shopapp.domain.repository.CategoryRepository
+import com.fernandez.shopapp.domain.repository.ProductRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -20,4 +22,7 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds @Singleton
+    abstract fun bindProductRepository(impl: ProductRepositoryImpl): ProductRepository
 }

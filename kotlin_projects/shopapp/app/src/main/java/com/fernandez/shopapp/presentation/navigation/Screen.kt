@@ -1,11 +1,36 @@
 package com.fernandez.shopapp.presentation.navigation
 
-/** Rutas de la app. Las demás pantallas se agregan en los siguientes checkpoints. */
+/** Rutas de la app. Las que faltan se agregan en los siguientes checkpoints. */
 sealed class Screen(val route: String) {
     // Autenticación
     data object Login : Screen("login")
     data object Register : Screen("register")
 
-    // Con sesión iniciada
+    // Tienda
     data object Home : Screen("home")
+    data object Catalog : Screen("catalog")
+    data object Cart : Screen("cart")
+    data object Product : Screen("product/{id}") {
+        fun createRoute(id: Int) = "product/$id"
+    }
+
+    // Cliente
+    data object Orders : Screen("orders")
+    data object Profile : Screen("profile")
+
+    // Administración (solo staff)
+    data object AdminDashboard : Screen("admin")
+
+    companion object {
+        /** Pantallas principales: las únicas que muestran la barra inferior. */
+        val withBottomBar = setOf(Home.route, Catalog.route, Cart.route, Orders.route, Profile.route)
+        val auth = setOf(Login.route, Register.route)
+
+        /** Pantalla inicial según la sesión. */
+        fun startFor(loggedIn: Boolean, isStaff: Boolean): Screen = when {
+            !loggedIn -> Login
+            isStaff -> AdminDashboard
+            else -> Home
+        }
+    }
 }
