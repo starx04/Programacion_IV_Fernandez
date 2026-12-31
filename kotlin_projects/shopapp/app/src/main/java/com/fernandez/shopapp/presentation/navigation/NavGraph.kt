@@ -27,6 +27,8 @@ import androidx.navigation.navArgument
 import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.components.PlaceholderScreen
+import com.fernandez.shopapp.presentation.ui.admin.AdminScaffold
+import com.fernandez.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.fernandez.shopapp.presentation.ui.auth.LoginScreen
 import com.fernandez.shopapp.presentation.ui.auth.RegisterScreen
 import com.fernandez.shopapp.presentation.ui.client.orders.OrderDetailScreen
@@ -118,7 +120,28 @@ private fun ShopNavContent(
             restoreState = true
         }
     }
+    // El dashboard queda debajo de cada sección: "atrás" siempre vuelve a él.
+    val openAdmin: (Screen) -> Unit = { screen ->
+        navController.navigate(screen.route) {
+            popUpTo(Screen.AdminDashboard.route)
+            launchSingleTop = true
+        }
+    }
     val openProduct: (Int) -> Unit = { id -> navController.navigate(Screen.Product.createRoute(id)) }
+
+    // Marco de administración: sin una cuenta staff no se muestra nada (el backend también lo exige).
+    val adminPage: @Composable (Screen, @Composable () -> Unit) -> Unit = { screen, content ->
+        if (user?.isStaff == true) {
+            AdminScaffold(
+                current = screen,
+                user = user,
+                onNavigate = openAdmin,
+                onStoreClick = { openTab(Screen.Home) },
+                onLogout = authViewModel::logout,
+                content = content,
+            )
+        }
+    }
 
     Scaffold(
         containerColor = Background,
@@ -197,12 +220,24 @@ private fun ShopNavContent(
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
             ) { OrderDetailScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.Profile.route) {
-                user?.let { ProfileScreen(it, onLogout = authViewModel::logout) }
+                user?.let { ProfileScreen(it, onLogout = authViewModel::logout, onAdminClick = { openAdmin(Screen.AdminDashboard) }) }
             }
 
             // ── Administración ──
             composable(Screen.AdminDashboard.route) {
-                PlaceholderScreen("Panel de administración", "Disponible en el checkpoint 07", "Cerrar sesión", authViewModel::logout)
+                adminPage(Screen.AdminDashboard) { DashboardScreen(onNavigate = openAdmin) }
+            }
+            composable(Screen.AdminCategories.route) {
+                adminPage(Screen.AdminCategories) { PlaceholderScreen("Categorías", "Disponible en el checkpoint 08") }
+            }
+            composable(Screen.AdminProducts.route) {
+                adminPage(Screen.AdminProducts) { PlaceholderScreen("Productos", "Disponible en el checkpoint 09") }
+            }
+            composable(Screen.AdminOrders.route) {
+                adminPage(Screen.AdminOrders) { PlaceholderScreen("Pedidos", "Disponible en el checkpoint 10") }
+            }
+            composable(Screen.AdminUsers.route) {
+                adminPage(Screen.AdminUsers) { PlaceholderScreen("Usuarios", "Disponible en el checkpoint 11") }
             }
         }
     }

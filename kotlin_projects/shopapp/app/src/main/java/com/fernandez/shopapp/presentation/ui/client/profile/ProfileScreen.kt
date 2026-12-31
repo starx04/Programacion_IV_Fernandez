@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.components.InfoRow
 import com.fernandez.shopapp.presentation.components.SectionCard
+import com.fernandez.shopapp.presentation.components.ShopButton
 import com.fernandez.shopapp.presentation.components.ShopOutlinedButton
 import com.fernandez.shopapp.theme.Accent
 import com.fernandez.shopapp.theme.AccentOnDark
@@ -36,7 +37,7 @@ import com.fernandez.shopapp.theme.TextPrimary
 import com.fernandez.shopapp.theme.TextSecondary
 
 @Composable
-fun ProfileScreen(user: LoggedUser, onLogout: () -> Unit) {
+fun ProfileScreen(user: LoggedUser, onLogout: () -> Unit, onAdminClick: () -> Unit) {
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -56,6 +57,7 @@ fun ProfileScreen(user: LoggedUser, onLogout: () -> Unit) {
             InfoRow("Correo", user.email)
             InfoRow("Rol", if (user.isStaff) "Administrador" else "Cliente")
         }
+        if (user.isStaff) ShopButton("Panel de administración", onAdminClick)
         ShopOutlinedButton("Cerrar sesión", onClick = { confirmLogout = true })
     }
 

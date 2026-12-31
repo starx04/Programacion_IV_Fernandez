@@ -24,6 +24,10 @@ sealed class Screen(val route: String) {
 
     // Administración (solo staff)
     data object AdminDashboard : Screen("admin")
+    data object AdminCategories : Screen("admin/categories")
+    data object AdminProducts : Screen("admin/products")
+    data object AdminOrders : Screen("admin/orders")
+    data object AdminUsers : Screen("admin/users")
 
     companion object {
         /** Pantallas principales: las únicas que muestran la barra inferior. */
