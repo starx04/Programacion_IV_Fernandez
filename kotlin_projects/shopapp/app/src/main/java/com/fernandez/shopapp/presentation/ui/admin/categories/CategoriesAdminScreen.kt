@@ -36,6 +36,7 @@ import com.fernandez.shopapp.presentation.components.LoadingScreen
 import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.components.ShopSwitch
 import com.fernandez.shopapp.presentation.components.Tag
+import com.fernandez.shopapp.presentation.components.countLabel
 import com.fernandez.shopapp.presentation.viewmodel.CategoriesAdminViewModel
 import com.fernandez.shopapp.presentation.viewmodel.FormState
 import com.fernandez.shopapp.theme.Error
@@ -53,7 +54,7 @@ fun CategoriesAdminScreen(viewModel: CategoriesAdminViewModel = hiltViewModel())
     LaunchedEffect(state.form) { if (state.form == FormState.Saved) closeForm() }
 
     AdminListLayout(
-        summary = "${state.categories.size} categorías",
+        summary = countLabel(state.filtered.size, state.categories.size, "categoría", "categorías"),
         search = state.search,
         onSearch = viewModel::setSearch,
         searchLabel = "Buscar categoría",
@@ -125,9 +126,9 @@ private fun CategoryRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text("/${category.slug}", style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
+            Text("/${category.slug}", style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${category.totalProducts} productos", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text(countLabel(category.totalProducts, one = "producto", many = "productos"), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 if (!category.isActive) Tag("Inactiva", Error)
             }
         }

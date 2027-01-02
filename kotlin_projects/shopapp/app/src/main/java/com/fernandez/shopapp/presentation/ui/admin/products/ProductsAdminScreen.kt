@@ -46,6 +46,7 @@ import com.fernandez.shopapp.presentation.components.ProductImage
 import com.fernandez.shopapp.presentation.components.ShopFilterChip
 import com.fernandez.shopapp.presentation.components.ShopSwitch
 import com.fernandez.shopapp.presentation.components.Tag
+import com.fernandez.shopapp.presentation.components.countLabel
 import com.fernandez.shopapp.presentation.components.formatPrice
 import com.fernandez.shopapp.presentation.viewmodel.FormState
 import com.fernandez.shopapp.presentation.viewmodel.ProductStockFilter
@@ -71,7 +72,7 @@ fun ProductsAdminScreen(viewModel: ProductsAdminViewModel = hiltViewModel()) {
     }
 
     AdminListLayout(
-        summary = "${state.products.size} productos",
+        summary = countLabel(state.filtered.size, state.products.size, "producto", "productos"),
         search = state.search,
         onSearch = viewModel::setSearch,
         searchLabel = "Buscar producto",
