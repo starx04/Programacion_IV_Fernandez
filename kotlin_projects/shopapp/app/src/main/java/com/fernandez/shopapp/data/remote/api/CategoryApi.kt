@@ -12,10 +12,12 @@ import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface CategoryApi {
+    /** Sin page_size el backend devuelve solo 10 y faltarían categorías en filtros y formularios; 100 es su máximo. */
     @GET("categories/")
-    suspend fun getCategories(): Response<PaginatedDto<CategoryDto>>
+    suspend fun getCategories(@Query("page_size") pageSize: Int = 100): Response<PaginatedDto<CategoryDto>>
 
     @GET("categories/{id}/")
     suspend fun getCategory(@Path("id") id: Int): Response<CategoryDto>
