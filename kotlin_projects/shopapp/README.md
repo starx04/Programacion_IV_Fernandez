@@ -63,7 +63,7 @@ app/src/main/java/com/fernandez/shopapp/
 
 ## Checkpoints
 
-Cada checkpoint tiene su rama, conservada en el repositorio, y su pull request hacia `main`.
+Cada checkpoint tiene su rama, conservada en el repositorio, y su pull request hacia `main`. El checkpoint 01 se desarrolló en [`kotlin_projects/movilshop`](../movilshop); desde el 02 el proyecto continúa en esta carpeta.
 
 | N.º | Contenido | Rama | PR |
 |---|---|---|---|
