@@ -46,6 +46,13 @@ class CartTest {
     }
 
     @Test
+    fun totalConIva_coincideConElDelPedido() {
+        // 2 x 182.49 = 364.98; con IVA 419.727. El precio unitario redondeado daría 419.72.
+        val cart = Cart().add(product(1, 182.49).copy(priceWithTax = 209.86), 2)
+        assertEquals("$419.73", formatPrice(cart.totalWithTax))
+    }
+
+    @Test
     fun filtros_omiteLosVacios() {
         assertEquals(mapOf("page" to "1", "page_size" to "12"), ProductFilters().toQueryMap())
         val q = ProductFilters(search = "mouse", category = 3, isActive = true, page = 2).toQueryMap()
