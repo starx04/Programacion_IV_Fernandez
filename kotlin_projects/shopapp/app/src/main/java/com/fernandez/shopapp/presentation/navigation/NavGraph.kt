@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fernandez.shopapp.domain.model.LoggedUser
 import com.fernandez.shopapp.presentation.components.LoadingScreen
+import com.fernandez.shopapp.presentation.components.StudentBar
 import com.fernandez.shopapp.presentation.ui.admin.AdminScaffold
 import com.fernandez.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.fernandez.shopapp.presentation.ui.admin.dashboard.DashboardScreen
@@ -152,6 +153,7 @@ private fun ShopNavContent(
 
     Scaffold(
         containerColor = Background,
+        topBar = { StudentBar() },
         bottomBar = {
             if (currentRoute in Screen.withBottomBar) {
                 BottomNavBar(currentRoute, cartCount = cart.totalItems, onSelect = { if (it == Screen.Cart) showCart = true else openTab(it) })
