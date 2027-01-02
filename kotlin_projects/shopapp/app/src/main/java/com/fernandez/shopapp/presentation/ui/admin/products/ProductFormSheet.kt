@@ -82,7 +82,7 @@ fun ProductFormSheet(
         ShopTextField(description, { description = it }, "Descripción", singleLine = false, enabled = enabled)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ShopTextField(
-                price, { price = it }, "Precio sin IVA *", Modifier.weight(1f),
+                price, { price = it }, "Precio sin IVA *", Modifier.weight(1.4f),
                 error = if (price.isNotEmpty() && priceValue == null) "Precio inválido" else null,
                 enabled = enabled,
                 keyboardType = KeyboardType.Decimal,

@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -83,6 +84,7 @@ private fun CatalogFilters(
     onOrdering: (String) -> Unit,
     onCategory: (Int?) -> Unit,
 ) {
+    val focus = LocalFocusManager.current
     Column(Modifier.fillMaxWidth().background(Surface).padding(vertical = 12.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -102,6 +104,8 @@ private fun CatalogFilters(
             label = "Buscar productos",
             leadingIcon = Icons.Filled.Search,
             imeAction = ImeAction.Search,
+            // Los resultados ya se filtran al escribir: buscar solo cierra el teclado.
+            onImeAction = { focus.clearFocus() },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         LazyRow(

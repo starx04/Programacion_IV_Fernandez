@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fernandez.shopapp.domain.model.ResetCode
 import com.fernandez.shopapp.domain.model.parseResetLink
 import com.fernandez.shopapp.presentation.components.ShopButton
 import com.fernandez.shopapp.presentation.components.ShopTextField
@@ -45,23 +46,14 @@ fun ResetPasswordScreen(
     LaunchedEffect(state) { if (state == FormState.Saved) currentOnChanged() }
 
     val enabled = state != FormState.Saving
-    val valid = uid.isNotBlank() && token.isNotBlank() && password.length >= 8 && password == password2
+    // Con el enlace completo en el primer campo, el token ya viene dentro.
+    val link = parseResetLink(uid)
+    val code = link ?: ResetCode(uid, token)
+    val valid = code.uid.isNotBlank() && code.token.isNotBlank() && password.length >= 8 && password == password2
     val submit = {
         focus.clearFocus()
-        if (valid) viewModel.confirmReset(uid, token, password, password2)
+        if (valid) viewModel.confirmReset(code.uid, code.token, password, password2)
     }
-    // En cualquiera de los dos campos se puede pegar el enlace entero.
-    val onCodeChange: (String, (String) -> Unit) -> Unit = { text, setField ->
-        viewModel.clearError()
-        val code = parseResetLink(text)
-        if (code != null) {
-            uid = code.uid
-            token = code.token
-        } else {
-            setField(text)
-        }
-    }
-
     AuthLayout(
         subtitle = "Crea una contraseña nueva",
         footerQuestion = "¿Ya la recordaste?",
@@ -71,15 +63,17 @@ fun ResetPasswordScreen(
     ) {
         (state as? FormState.Error)?.let { FormErrorBanner(it.message) }
         ShopTextField(
-            uid, { onCodeChange(it) { value -> uid = value } }, "Enlace del correo o uid",
+            uid, { uid = it; viewModel.clearError() }, "Enlace del correo o uid",
             leadingIcon = Icons.Filled.Person,
             enabled = enabled,
         )
-        ShopTextField(
-            token, { onCodeChange(it) { value -> token = value } }, "Token",
-            leadingIcon = Icons.Filled.Key,
-            enabled = enabled,
-        )
+        if (link == null) {
+            ShopTextField(
+                token, { token = it; viewModel.clearError() }, "Token",
+                leadingIcon = Icons.Filled.Key,
+                enabled = enabled,
+            )
+        }
         ShopTextField(
             password, { password = it; viewModel.clearError() }, "Contraseña nueva",
             leadingIcon = Icons.Filled.Lock,

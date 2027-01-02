@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -142,21 +143,27 @@ private fun ProductRow(
     onDelete: () -> Unit,
 ) {
     AdminCard {
-        ProductImage(product.imageUrl, product.name, Modifier.size(64.dp).clip(MaterialTheme.shapes.medium))
         Column(Modifier.weight(1f)) {
-            Text(
-                product.name,
-                fontWeight = FontWeight.SemiBold,
-                color = TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                product.categoryName ?: "Sin categoría",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                maxLines = 1,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                ProductImage(product.imageUrl, product.name, Modifier.size(56.dp).clip(MaterialTheme.shapes.medium))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        product.name,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        product.categoryName ?: "Sin categoría",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                ShopSwitch(product.isActive, onActiveChange, "Activar ${product.name}")
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(formatPrice(product.price), fontWeight = FontWeight.Bold, color = Accent)
                 when {
@@ -164,11 +171,7 @@ private fun ProductRow(
                     product.stock < LOW_STOCK_LIMIT -> Tag("${product.stock} uds.", Warning)
                     else -> Tag("${product.stock} uds.", Success)
                 }
-            }
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            ShopSwitch(product.isActive, onActiveChange, "Activar ${product.name}")
-            Row {
+                Spacer(Modifier.weight(1f))
                 RowAction(Icons.Outlined.AddBox, "Reponer ${product.name}", Accent, onRestock)
                 RowAction(Icons.Filled.Edit, "Editar ${product.name}", TextSecondary, onEdit)
                 RowAction(Icons.Filled.Delete, "Eliminar ${product.name}", Error, onDelete)
