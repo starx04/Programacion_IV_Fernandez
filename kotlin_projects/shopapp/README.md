@@ -81,4 +81,4 @@ Cada checkpoint tiene su rama, conservada en el repositorio, y su pull request h
 | 12 | Foto de producto y avatar | `FEATURE-2026-30-12-SHOPAPP-CHECKPOINT-12-IMAGENES` | [#20](https://github.com/starx04/Programacion_IV_Fernandez/pull/20) |
 | 13 | Recuperar contraseña y notificaciones | `FEATURE-2026-30-12-SHOPAPP-CHECKPOINT-13-CORREOS` | [#21](https://github.com/starx04/Programacion_IV_Fernandez/pull/21) |
 
-Después de los checkpoints, tres ramas más completan la entrega: `SHOPAPP-TEMA-CLARO` (interfaz clara con contraste comprobado), `SHOPAPP-IDENTIFICACION` (nombre del autor en la app y este documento) y `SHOPAPP-AJUSTES` (correcciones tras probar en un celular).
+Después de los checkpoints, otras ramas completan la entrega: `SHOPAPP-TEMA-CLARO` (interfaz clara con contraste comprobado), `SHOPAPP-IDENTIFICACION` (nombre del autor en la app y este documento) y `SHOPAPP-AJUSTES` con `SHOPAPP-AJUSTES-LISTAS` (correcciones tras probar en un celular).

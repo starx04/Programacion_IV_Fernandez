@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,12 +46,13 @@ import com.fernandez.shopapp.presentation.components.PlaceholderScreen
 import com.fernandez.shopapp.presentation.components.ShopFilterChip
 import com.fernandez.shopapp.presentation.components.ShopSwitch
 import com.fernandez.shopapp.presentation.components.Tag
+import com.fernandez.shopapp.presentation.components.countLabel
 import com.fernandez.shopapp.presentation.viewmodel.FormState
 import com.fernandez.shopapp.presentation.viewmodel.UserRoleFilter
 import com.fernandez.shopapp.presentation.viewmodel.UsersAdminViewModel
 import com.fernandez.shopapp.theme.Accent
-import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Error
+import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Surface2
 import com.fernandez.shopapp.theme.TextFaint
 import com.fernandez.shopapp.theme.TextPrimary
@@ -69,7 +71,7 @@ fun UsersAdminScreen(currentUserId: Int, viewModel: UsersAdminViewModel = hiltVi
     LaunchedEffect(state.form) { if (state.form == FormState.Saved) closeForm() }
 
     AdminListLayout(
-        summary = "${state.users.size} usuarios",
+        summary = countLabel(state.filtered.size, state.users.size, "usuario", "usuarios"),
         search = state.search,
         onSearch = viewModel::setSearch,
         searchLabel = "Buscar por usuario o correo",
@@ -148,31 +150,36 @@ private fun UserRow(
     onDelete: () -> Unit,
 ) {
     AdminCard {
-        Box(
-            Modifier.size(44.dp).background(if (user.isStaff) Accent else Surface2, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                user.username.take(1).uppercase(),
-                fontWeight = FontWeight.Bold,
-                color = if (user.isStaff) OnAccent else TextSecondary,
-            )
-        }
         Column(Modifier.weight(1f)) {
-            Text(
-                user.username,
-                fontWeight = FontWeight.SemiBold,
-                color = TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                user.email,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(44.dp).background(if (user.isStaff) Accent else Surface2, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        user.username.take(1).uppercase(),
+                        fontWeight = FontWeight.Bold,
+                        color = if (user.isStaff) OnAccent else TextSecondary,
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        user.username,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        user.email,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                ShopSwitch(user.isActive, { onToggleActive() }, "Activar ${user.username}", enabled = !isSelf)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (user.numOrders == 1) "1 pedido" else "${user.numOrders} pedidos",
@@ -181,11 +188,7 @@ private fun UserRow(
                 )
                 if (isSelf) Tag("Tú", Accent) else if (user.isStaff) Tag("Staff", Accent)
                 if (!user.isActive) Tag("Inactivo", Error)
-            }
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            ShopSwitch(user.isActive, { onToggleActive() }, "Activar ${user.username}", enabled = !isSelf)
-            Row {
+                Spacer(Modifier.weight(1f))
                 UserAction(
                     Icons.Filled.AdminPanelSettings, "Cambiar rol de ${user.username}",
                     if (user.isStaff) Accent else TextSecondary, !isSelf, onToggleStaff,

@@ -4,11 +4,12 @@ import com.fernandez.shopapp.domain.model.Order
 import com.fernandez.shopapp.domain.model.OrderStatus
 import com.fernandez.shopapp.domain.model.taxAmount
 import com.fernandez.shopapp.domain.model.totalWithTax
+import com.fernandez.shopapp.presentation.components.countLabel
 import com.fernandez.shopapp.presentation.components.formatDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneId
 
 class OrderFormatTest {
 
@@ -30,4 +31,11 @@ class OrderFormatTest {
 
     @Test
     fun formatDate_textoInvalido_noFalla() = assertEquals("2026-12-14", formatDate("2026-12-14 raro"))
+
+    @Test
+    fun countLabel_singularPluralYFiltro() {
+        assertEquals("1 producto", countLabel(1, one = "producto", many = "productos"))
+        assertEquals("0 productos", countLabel(0, one = "producto", many = "productos"))
+        assertEquals("1 de 38 usuarios", countLabel(1, 38, "usuario", "usuarios"))
+    }
 }
