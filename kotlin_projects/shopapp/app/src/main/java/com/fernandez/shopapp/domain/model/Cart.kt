@@ -13,7 +13,8 @@ data class Cart(val items: List<CartItem> = emptyList()) {
 
     val totalItems: Int get() = items.sumOf { it.quantity }
     val subtotal: Double get() = items.sumOf { it.product.price * it.quantity }
-    val totalWithTax: Double get() = items.sumOf { it.product.priceWithTax * it.quantity }
+    /** IVA sobre el subtotal, igual que en el pedido: sumar precios ya redondeados descuadra centavos. */
+    val totalWithTax: Double get() = subtotal * (1 + TAX_RATE)
 
     fun add(product: Product, quantity: Int = 1): Cart {
         val current = items.find { it.product.id == product.id }?.quantity ?: 0

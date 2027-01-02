@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.fernandez.shopapp.presentation.components.rememberImagePicker
 import com.fernandez.shopapp.theme.Accent
+import com.fernandez.shopapp.theme.Border
 import com.fernandez.shopapp.theme.OnAccent
 import com.fernandez.shopapp.theme.Surface
 
@@ -33,40 +34,41 @@ import com.fernandez.shopapp.theme.Surface
 fun AvatarSection(username: String, avatarUrl: String?, uploading: Boolean, onImagePicked: (Uri) -> Unit) {
     val pickImage = rememberImagePicker(onImagePicked)
 
-    Box(
-        Modifier
-            .size(104.dp)
-            .clip(CircleShape)
-            .clickable(enabled = !uploading, onClickLabel = "Cambiar foto de perfil", onClick = pickImage),
-    ) {
-        Box(Modifier.fillMaxSize().background(Accent), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(104.dp)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(Accent)
+                .clickable(enabled = !uploading, onClickLabel = "Cambiar foto de perfil", onClick = pickImage),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(username.take(1).uppercase(), style = MaterialTheme.typography.displayLarge, color = OnAccent)
-        }
-        if (avatarUrl != null) {
-            AsyncImage(
-                model = avatarUrl,
-                contentDescription = "Foto de $username",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        if (uploading) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(28.dp), color = Color.White, strokeWidth = 2.dp)
+            if (avatarUrl != null) {
+                AsyncImage(
+                    model = avatarUrl,
+                    contentDescription = "Foto de $username",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
-        } else {
-            Icon(
-                Icons.Filled.CameraAlt,
-                contentDescription = null,
-                tint = OnAccent,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 4.dp)
-                    .size(28.dp)
-                    .background(Accent, CircleShape)
-                    .border(1.dp, Surface, CircleShape)
-                    .padding(5.dp),
-            )
+            if (uploading) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(28.dp), color = Color.White, strokeWidth = 2.dp)
+                }
+            }
         }
+        // Fuera del recorte circular, para que no tape la foto ni la inicial.
+        Icon(
+            Icons.Filled.CameraAlt,
+            contentDescription = null,
+            tint = Accent,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(32.dp)
+                .background(Surface, CircleShape)
+                .border(1.dp, Border, CircleShape)
+                .padding(7.dp),
+        )
     }
 }
